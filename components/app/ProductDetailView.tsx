@@ -1,21 +1,30 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { appHrefForDetailNavTab } from "@/lib/nakuru/detail-nav-tab";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   CommentsSkeleton,
   ProductDetailSkeleton,
 } from "@/components/app/loading/LoadingUi";
-import { isCategoryIconKey, type CategoryIconKey } from "@/lib/nakuru/category-icons";
 import { itemById, ITEMS } from "@/lib/nakuru/data/items";
 import { MAX_CART_QTY } from "@/lib/nakuru/data/constants";
 import { apiFetch } from "@/lib/nakuru/api";
 import { syncLiveListings, isLiveCatalogEnabled } from "@/lib/nakuru/catalog-live";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
 import { shouldFetchListingById } from "@/lib/nakuru/hydrate-listing";
+import { listingIconKey } from "@/lib/nakuru/listing-icon";
 import {
+  apiMetaFromRow,
   toProductCardItem,
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
@@ -24,7 +33,6 @@ import { shouldFetchVendorRelated } from "@/lib/nakuru/vendor-related";
 import {
   categoryTint,
   listingDisplayPrice,
-  listingKeyFacts,
   similarByCategory,
   similarByVendor,
   toProductDetail,
@@ -37,75 +45,57 @@ import { useListingAct } from "@/lib/nakuru/use-listing-act";
 import { recordProductOpen } from "@/lib/nakuru/pwa-engage";
 import { usePwaInstall } from "@/components/app/pwa/InstallProvider";
 import { useNakuruApp } from "@/components/app/AppProvider";
-import { DeferUntilVisible } from "@/components/app/product/DeferUntilVisible";
-import { ListingComments } from "@/components/app/product/ListingComments";
-import { ListingInAppMessages } from "@/components/app/product/ListingInAppMessages";
 import { ListingGallery } from "@/components/app/product/ListingGallery";
-import { ListingHeader } from "@/components/app/product/ListingHeader";
 import { ListingQuickActions } from "@/components/app/product/ListingQuickActions";
-import { SellerCard } from "@/components/app/product/SellerCard";
-import { KeyFacts } from "@/components/app/product/KeyFacts";
-import { Description } from "@/components/app/product/Description";
 import { ListingTypeSections } from "@/components/app/product/ListingTypeSections";
 import { StickyActionBar } from "@/components/app/product/StickyActionBar";
 import {
   SimilarListings,
   similarCategoryTitle,
 } from "@/components/app/product/SimilarListings";
-import { ListingSafety } from "@/components/app/product/ListingSafety";
 import { useSavedListing } from "@/components/app/product/useSavedListing";
-import { useAssistantUi } from "@/components/app/assistant/AssistantUiProvider";
 import { isOutsideArea } from "@/lib/nakuru/area";
 import { toTelHref, toWhatsAppHref } from "@/lib/nakuru/whatsapp";
 import { IconChevronLeft } from "@/components/app/icons/LineIcons";
 
-const DEFAULT_ICON: Record<string, CategoryIconKey> = {
-  shop: "shirt",
-  property: "home",
-  cars: "car",
-  services: "bolt",
-};
+const ProductAskChip = dynamic(
+  () =>
+    import("@/components/app/product/ProductAskChip").then(
+      (m) => m.ProductAskChip,
+    ),
+  { ssr: false, loading: () => null },
+);
 
-function listingIconKey(item: Listing): CategoryIconKey {
-  if (isCategoryIconKey(item.e)) return item.e;
-  return DEFAULT_ICON[item.c] ?? "grid";
-}
+const ProductDeferredPanels = dynamic(
+  () =>
+    import("@/components/app/product/ProductDeferredPanels").then(
+      (m) => m.ProductDeferredPanels,
+    ),
+  { ssr: false, loading: () => <CommentsSkeleton /> },
+);
 
 type Props = {
   productId: string;
   initialListing?: ApiListing | null;
+  hero?: ReactNode;
+  header?: ReactNode;
+  seller?: ReactNode;
+  facts?: ReactNode;
+  description?: ReactNode;
 };
 
-function apiMetaFromRow(
-  row: ApiListing,
-): Pick<
-  ApiListing,
-  | "vendor"
-  | "vendorId"
-  | "galleryUrls"
-  | "attributes"
-  | "vendorLogoUrl"
-  | "createdAt"
-  | "vendorCreatedAt"
-  | "categoryLabel"
-> {
-  return {
-    vendor: row.vendor,
-    vendorId: row.vendorId,
-    galleryUrls: row.galleryUrls,
-    attributes: row.attributes,
-    vendorLogoUrl: row.vendorLogoUrl,
-    createdAt: row.createdAt,
-    vendorCreatedAt: row.vendorCreatedAt,
-    categoryLabel: row.categoryLabel,
-  };
-}
-
-export function ProductDetailView({ productId, initialListing }: Props) {
+export function ProductDetailView({
+  productId,
+  initialListing,
+  hero,
+  header,
+  seller,
+  facts,
+  description,
+}: Props) {
   const router = useRouter();
   const { lang } = usePwaInstall();
   const { state, dispatch, toast } = useNakuruApp();
-  const { openAssistant } = useAssistantUi();
   const { onAct, serviceInquiryEnabled, inquiryModal } = useListingAct();
   const live = isLiveCatalogEnabled();
   const { saved, toggle: toggleSaved } = useSavedListing(productId);
@@ -118,24 +108,13 @@ export function ProductDetailView({ productId, initialListing }: Props) {
     },
   );
   const [apiMeta, setApiMeta] = useState<
-    Pick<
-      ApiListing,
-      | "vendor"
-      | "vendorId"
-      | "galleryUrls"
-      | "attributes"
-      | "vendorLogoUrl"
-      | "createdAt"
-      | "vendorCreatedAt"
-      | "categoryLabel"
-    > | null
+    ReturnType<typeof apiMetaFromRow> | null
   >(() => (initialListing ? apiMetaFromRow(initialListing) : null));
   const [fromSeller, setFromSeller] = useState<Listing[]>([]);
   const [similar, setSimilar] = useState<Listing[]>([]);
   const [addedPulse, setAddedPulse] = useState(false);
   const [goCart, setGoCart] = useState(false);
   const [localQty, setLocalQty] = useState(1);
-  const sellerSectionRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
   const backHref = appHrefForDetailNavTab();
 
@@ -281,7 +260,7 @@ export function ProductDetailView({ productId, initialListing }: Props) {
       return;
     }
     dispatch({ type: "ITEM_ACT", id: detail.id });
-    sellerSectionRef.current?.scrollIntoView({
+    document.getElementById("pd-seller")?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
@@ -381,17 +360,9 @@ export function ProductDetailView({ productId, initialListing }: Props) {
       : homeCopy("productRequestQuote", lang);
   }
 
-  const facts = listingKeyFacts(detail, lang);
   const similarOnly = similar.filter(
     (x) => !fromSeller.some((s) => String(s.id) === String(x.id)),
   );
-
-  const openVendor = () => {
-    sellerSectionRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
 
   const openMessage = () => {
     messageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -411,44 +382,29 @@ export function ProductDetailView({ productId, initialListing }: Props) {
           saved={saved}
           onShare={() => void handleShare()}
           onSave={toggleSaved}
+          hero={hero}
         />
 
         <div className="pd-inner">
-          <ListingHeader
-            detail={detail}
-            tint={tint}
-            lang={lang}
-            onOpenSeller={openVendor}
-          />
+          {header}
 
           <ListingQuickActions
             lang={lang}
             callHref={callHref}
             whatsappHref={whatsappHref}
             onMessage={openMessage}
-            onAsk={() =>
-              openAssistant({
-                screen: "product",
-                productId: String(productId),
-                source: "product",
-                suggestedPrompt: `${homeCopy("assistantEntryProduct", lang)}: ${detail.t}`,
-              })
+            askSlot={
+              <ProductAskChip
+                lang={lang}
+                productId={productId}
+                listingTitle={detail.t}
+              />
             }
           />
 
-          <div ref={sellerSectionRef}>
-            <SellerCard
-              lang={lang}
-              vendorName={detail.vendorName}
-              vendorId={detail.vendorId}
-              vendorLogoUrl={detail.vendorLogoUrl}
-              verified={verified}
-              memberSince={detail.vendorCreatedAt}
-            />
-          </div>
-
-          <KeyFacts lang={lang} facts={facts} />
-          <Description lang={lang} raw={detail.desc} />
+          {seller}
+          {facts}
+          {description}
           <ListingTypeSections
             lang={lang}
             layout={layout}
@@ -458,42 +414,21 @@ export function ProductDetailView({ productId, initialListing }: Props) {
             onQty={setShopQty}
           />
 
-          <DeferUntilVisible placeholder={<CommentsSkeleton />}>
-            <ListingComments lang={lang} productId={productId} />
-          </DeferUntilVisible>
-
-          <div ref={messageRef}>
-            <DeferUntilVisible
-              placeholder={<div className="card pd-card pd-seller" aria-hidden />}
-            >
-              <ListingInAppMessages
-                lang={lang}
-                productId={productId}
-                vendorName={detail.vendorName}
-                vendorInitials={
-                  detail.vendorName
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((w) => w[0])
-                    .join("")
-                    .toUpperCase()
-                }
-                verified={verified}
-              />
-            </DeferUntilVisible>
-          </div>
-
-          <ListingSafety
+          <ProductDeferredPanels
             lang={lang}
+            productId={productId}
             listingTitle={detail.t}
-            onReport={() =>
-              openAssistant({
-                screen: "product",
-                productId: String(productId),
-                source: "product-report",
-                suggestedPrompt: `I want to report this listing: ${detail.t}`,
-              })
+            vendorName={detail.vendorName}
+            vendorInitials={
+              detail.vendorName
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join("")
+                .toUpperCase()
             }
+            verified={verified}
+            messageRef={messageRef}
           />
 
           <SimilarListings

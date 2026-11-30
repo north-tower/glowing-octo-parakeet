@@ -17,10 +17,17 @@ type Props = {
   detail: ProductDetail;
   tint: string;
   lang: LandingLang;
-  onOpenSeller: () => void;
+  sellerHref?: string;
+  onOpenSeller?: () => void;
 };
 
-export function ListingHeader({ detail, tint, lang, onOpenSeller }: Props) {
+export function ListingHeader({
+  detail,
+  tint,
+  lang,
+  sellerHref = "#pd-seller",
+  onOpenSeller,
+}: Props) {
   const mode = listingModeOf(detail);
   const categoryName = listingCategoryLabel(detail);
   const categoryHref = appCategoryHref({ cat: detail.c });
@@ -57,18 +64,33 @@ export function ListingHeader({ detail, tint, lang, onOpenSeller }: Props) {
         )}
       </p>
       <p className="pd-rating m">{homeCopy("productNoReviews", lang)}</p>
-      <button type="button" className="pd-vendor-link" onClick={onOpenSeller}>
-        <span className="pd-vendor-link-label">{detail.vendorName}</span>
-        {detail.v === 1 ? (
-          <span
-            className="pd-vendor-tick"
-            aria-label={homeCopy("verifiedPill", lang)}
-          >
-            <IconCheck size={16} />
-          </span>
-        ) : null}
-        <IconChevronRight size={20} aria-hidden />
-      </button>
+      {onOpenSeller ? (
+        <button type="button" className="pd-vendor-link" onClick={onOpenSeller}>
+          <span className="pd-vendor-link-label">{detail.vendorName}</span>
+          {detail.v === 1 ? (
+            <span
+              className="pd-vendor-tick"
+              aria-label={homeCopy("verifiedPill", lang)}
+            >
+              <IconCheck size={16} />
+            </span>
+          ) : null}
+          <IconChevronRight size={20} aria-hidden />
+        </button>
+      ) : (
+        <a href={sellerHref} className="pd-vendor-link">
+          <span className="pd-vendor-link-label">{detail.vendorName}</span>
+          {detail.v === 1 ? (
+            <span
+              className="pd-vendor-tick"
+              aria-label={homeCopy("verifiedPill", lang)}
+            >
+              <IconCheck size={16} />
+            </span>
+          ) : null}
+          <IconChevronRight size={20} aria-hidden />
+        </a>
+      )}
     </div>
   );
 }

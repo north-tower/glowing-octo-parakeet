@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   createContext,
   useCallback,
@@ -48,7 +49,13 @@ import type {
   AssistantPart,
   AssistantScreen,
 } from "@/lib/assistant/types";
-import { AssistantSheet } from "@/components/app/assistant/AssistantSheet";
+const AssistantSheet = dynamic(
+  () =>
+    import("@/components/app/assistant/AssistantSheet").then(
+      (m) => m.AssistantSheet,
+    ),
+  { ssr: false },
+);
 
 export type OpenAssistantOptions = {
   screen?: AssistantScreen;
@@ -284,26 +291,28 @@ export function AssistantUiProvider({ children }: Props) {
   return (
     <AssistantUiContext.Provider value={value}>
       {children}
-      <AssistantSheet
-        open={open}
-        lang={lang}
-        screen={screen}
-        messages={messages}
-        streaming={streaming}
-        offline={offline}
-        pendingConfirm={pendingConfirm}
-        onClose={() => setOpen(false)}
-        onSend={onSend}
-        onStop={onStop}
-        onClear={onClear}
-        onQuickReply={onQuickReply}
-        onRunAction={onRunAction}
-        onConfirmPending={onConfirmPending}
-        error={error}
-        onRetry={() => {
-          if (lastUserRef.current) onSend(lastUserRef.current);
-        }}
-      />
+      {open ? (
+        <AssistantSheet
+          open={open}
+          lang={lang}
+          screen={screen}
+          messages={messages}
+          streaming={streaming}
+          offline={offline}
+          pendingConfirm={pendingConfirm}
+          onClose={() => setOpen(false)}
+          onSend={onSend}
+          onStop={onStop}
+          onClear={onClear}
+          onQuickReply={onQuickReply}
+          onRunAction={onRunAction}
+          onConfirmPending={onConfirmPending}
+          error={error}
+          onRetry={() => {
+            if (lastUserRef.current) onSend(lastUserRef.current);
+          }}
+        />
+      ) : null}
     </AssistantUiContext.Provider>
   );
 }
