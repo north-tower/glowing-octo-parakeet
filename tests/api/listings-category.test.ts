@@ -168,6 +168,35 @@ describe("GET /api/listings category filter", () => {
     },
   );
 
+  it.skipIf(!hasDbEnv)(
+    "filters by vendor and exclude without returning the current listing",
+    async ({ skip }) => {
+      if (!dbReachable) skip();
+
+      const { db } = await import("@/lib/server/db");
+      const other = (
+        await db.q<{ id: string }>(
+          `insert into products(vendor_id, category, title, price_kes, active)
+           values($1, $2, $3, 900, true)
+           returning id`,
+          [vendorId, communitySlug, `${tag} Other`],
+        )
+      ).rows[0];
+
+      const res = await request(server)
+        .get(
+          `/api/listings?vendor=${vendorId}&exclude=${productId}&limit=6`,
+        )
+        .expect(200);
+
+      const ids = res.body.map((r: { id: string }) => r.id);
+      expect(ids).toContain(other.id);
+      expect(ids).not.toContain(productId);
+
+      await db.q("delete from products where id = $1", [other.id]);
+    },
+  );
+
   it.skipIf(!hasDbEnv)("unknown slug returns empty array", async ({ skip }) => {
     if (!dbReachable) skip();
 

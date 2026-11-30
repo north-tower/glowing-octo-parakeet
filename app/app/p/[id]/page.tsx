@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { ProductDetailShellLoading } from "@/components/app/loading/LoadingUi";
 import { ProductDetailShell } from "@/components/app/ProductDetailShell";
 import { getPublicListingById } from "@/lib/server/catalog";
-import { categoryName } from "@/lib/nakuru/data/constants";
 import { itemById } from "@/lib/nakuru/data/items";
 import { isLiveCatalogEnabled } from "@/lib/nakuru/catalog-live";
-import type { ListingMode } from "@/lib/nakuru/types";
+import {
+  listingFromDemo,
+  type ApiListing,
+} from "@/lib/nakuru/listings-map";
 import {
   absoluteUrl,
   jsonLdString,
@@ -18,53 +20,23 @@ import { cleanDescription } from "@/lib/nakuru/clean-description";
 
 type PageProps = { params: Promise<{ id: string }> };
 
-type SeoListing = {
-  title: string;
-  description: string;
-  price: number;
-  categorySlug: string;
-  categoryLabel: string;
-  mode: ListingMode | undefined;
-  vendor: string | undefined;
-  vendorId: string | undefined;
-  area: string | undefined;
-  images: string[];
-};
+function listingImages(row: ApiListing): string[] {
+  return [row.imageUrl, ...(row.galleryUrls ?? [])].filter(
+    (u): u is string => !!u,
+  );
+}
 
-const loadListing = cache(async (id: string): Promise<SeoListing | null> => {
+function listingArea(row: ApiListing): string | undefined {
+  return row.attributes?.location;
+}
+
+const loadListing = cache(async (id: string): Promise<ApiListing | null> => {
   if (!isLiveCatalogEnabled()) {
     const demo = itemById(id);
-    if (!demo) return null;
-    return {
-      title: demo.t,
-      description: (demo.desc ?? demo.s).trim(),
-      price: demo.p,
-      categorySlug: demo.c,
-      categoryLabel: demo.categoryLabel ?? categoryName(demo.c),
-      mode: demo.listingMode,
-      vendor: demo.vn,
-      vendorId: undefined,
-      area: demo.attrs?.location,
-      images: [demo.img, ...(demo.imgs ?? [])].filter((u): u is string => !!u),
-    };
+    return demo ? listingFromDemo(demo) : null;
   }
   try {
-    const row = await getPublicListingById(id);
-    if (!row) return null;
-    return {
-      title: row.title,
-      description: row.description?.trim() || `${row.title} on NakuruHub`,
-      price: row.price,
-      categorySlug: row.category,
-      categoryLabel: row.categoryLabel,
-      mode: row.listingMode,
-      vendor: row.vendor,
-      vendorId: row.vendorId,
-      area: row.attributes.location,
-      images: [row.imageUrl, ...row.galleryUrls].filter(
-        (u): u is string => !!u,
-      ),
-    };
+    return (await getPublicListingById(id)) ?? null;
   } catch {
     return null;
   }
@@ -76,19 +48,21 @@ function place(area: string | undefined): string {
   return /nakuru/i.test(a) ? a : `${a}, Nakuru`;
 }
 
-function seoTitle(l: SeoListing): string {
+function seoTitle(l: ApiListing): string {
   const price = l.price > 0 ? ` – KSh ${l.price.toLocaleString("en-KE")}` : "";
-  return `${l.title}${price} in ${place(l.area)}`;
+  return `${l.title}${price} in ${place(listingArea(l))}`;
 }
 
-function seoDescription(l: SeoListing): string {
-  const cleaned = cleanDescription(l.description);
+function seoDescription(l: ApiListing): string {
+  const desc = l.description?.trim() || `${l.title} on NakuruHub`;
+  const cleaned = cleanDescription(desc);
   const body = cleaned.paragraphs[0] || cleaned.bullets.join(", ") || l.title;
-  const text = `${body} ${l.categoryLabel} in ${place(l.area)}, Kenya on NakuruHub.`;
+  const label = l.categoryLabel || l.category;
+  const text = `${body} ${label} in ${place(listingArea(l))}, Kenya on NakuruHub.`;
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
 }
 
-function listingJsonLd(id: string, l: SeoListing) {
+function listingJsonLd(id: string, l: ApiListing) {
   const url = absoluteUrl(`/app/p/${encodeURIComponent(id)}`);
   const seller = l.vendor
     ? {
@@ -105,10 +79,12 @@ function listingJsonLd(id: string, l: SeoListing) {
         "@type": "Product",
         "@id": `${url}#listing`,
         name: l.title,
-        description: l.description,
+        description: l.description?.trim() || `${l.title} on NakuruHub`,
         url,
-        category: l.categoryLabel,
-        ...(l.images.length ? { image: l.images.map(absoluteUrl) } : {}),
+        category: l.categoryLabel || l.category,
+        ...(listingImages(l).length
+          ? { image: listingImages(l).map(absoluteUrl) }
+          : {}),
         ...(l.price > 0
           ? {
               offers: {
@@ -117,11 +93,14 @@ function listingJsonLd(id: string, l: SeoListing) {
                 price: l.price,
                 priceCurrency: "KES",
                 availability: "https://schema.org/InStock",
-                ...(l.mode === "shop"
+                ...(l.listingMode === "shop"
                   ? { itemCondition: "https://schema.org/NewCondition" }
                   : {}),
                 seller,
-                areaServed: { "@type": "Place", name: `${place(l.area)}, Kenya` },
+                areaServed: {
+                  "@type": "Place",
+                  name: `${place(listingArea(l))}, Kenya`,
+                },
               },
             }
           : {}),
@@ -134,8 +113,8 @@ function listingJsonLd(id: string, l: SeoListing) {
           {
             "@type": "ListItem",
             position: 3,
-            name: l.categoryLabel,
-            item: absoluteUrl(`/nakuru/${l.categorySlug}`),
+            name: l.categoryLabel || l.category,
+            item: absoluteUrl(`/nakuru/${l.category}`),
           },
           { "@type": "ListItem", position: 4, name: l.title, item: url },
         ],
@@ -156,7 +135,7 @@ export async function generateMetadata({
   const path = `/app/p/${encodeURIComponent(id)}`;
   const title = seoTitle(listing);
   const description = seoDescription(listing);
-  const images = listing.images.slice(0, 1).map(absoluteUrl);
+  const images = listingImages(listing).slice(0, 1).map(absoluteUrl);
 
   return {
     title,
@@ -195,7 +174,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         />
       )}
       <Suspense fallback={<ProductDetailShellLoading />}>
-        <ProductDetailShell productId={id} />
+        <ProductDetailShell productId={id} initialListing={listing} />
       </Suspense>
     </>
   );

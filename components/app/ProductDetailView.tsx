@@ -11,10 +11,12 @@ import { MAX_CART_QTY } from "@/lib/nakuru/data/constants";
 import { apiFetch } from "@/lib/nakuru/api";
 import { syncLiveListings, isLiveCatalogEnabled } from "@/lib/nakuru/catalog-live";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
+import { shouldFetchListingById } from "@/lib/nakuru/hydrate-listing";
 import {
   toProductCardItem,
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
+import { relatedListingsPath } from "@/lib/nakuru/related-listings";
 import {
   categoryTint,
   listingDisplayPrice,
@@ -66,9 +68,35 @@ function listingIconKey(item: Listing): CategoryIconKey {
 
 type Props = {
   productId: string;
+  initialListing?: ApiListing | null;
 };
 
-export function ProductDetailView({ productId }: Props) {
+function apiMetaFromRow(
+  row: ApiListing,
+): Pick<
+  ApiListing,
+  | "vendor"
+  | "vendorId"
+  | "galleryUrls"
+  | "attributes"
+  | "vendorLogoUrl"
+  | "createdAt"
+  | "vendorCreatedAt"
+  | "categoryLabel"
+> {
+  return {
+    vendor: row.vendor,
+    vendorId: row.vendorId,
+    galleryUrls: row.galleryUrls,
+    attributes: row.attributes,
+    vendorLogoUrl: row.vendorLogoUrl,
+    createdAt: row.createdAt,
+    vendorCreatedAt: row.vendorCreatedAt,
+    categoryLabel: row.categoryLabel,
+  };
+}
+
+export function ProductDetailView({ productId, initialListing }: Props) {
   const router = useRouter();
   const { lang } = usePwaInstall();
   const { state, dispatch, toast } = useNakuruApp();
@@ -78,7 +106,11 @@ export function ProductDetailView({ productId }: Props) {
   const { saved, toggle: toggleSaved } = useSavedListing(productId);
 
   const [rawListing, setRawListing] = useState<Listing | null | undefined>(
-    undefined,
+    () => {
+      if (initialListing) return toProductCardItem(initialListing);
+      if (!live) return itemById(productId) ?? null;
+      return undefined;
+    },
   );
   const [apiMeta, setApiMeta] = useState<
     Pick<
@@ -92,7 +124,7 @@ export function ProductDetailView({ productId }: Props) {
       | "vendorCreatedAt"
       | "categoryLabel"
     > | null
-  >(null);
+  >(() => (initialListing ? apiMetaFromRow(initialListing) : null));
   const [fromSeller, setFromSeller] = useState<Listing[]>([]);
   const [similar, setSimilar] = useState<Listing[]>([]);
   const [addedPulse, setAddedPulse] = useState(false);
@@ -103,6 +135,13 @@ export function ProductDetailView({ productId }: Props) {
   const backHref = appHrefForDetailNavTab();
 
   const load = useCallback(async () => {
+    if (!shouldFetchListingById(initialListing)) {
+      if (initialListing) {
+        syncLiveListings([toProductCardItem(initialListing)]);
+      }
+      return;
+    }
+
     if (!live) {
       const found = itemById(productId);
       setRawListing(found ?? null);
@@ -119,22 +158,13 @@ export function ProductDetailView({ productId }: Props) {
       const item = toProductCardItem(row);
       syncLiveListings([item]);
       setRawListing(item);
-      setApiMeta({
-        vendor: row.vendor,
-        vendorId: row.vendorId,
-        galleryUrls: row.galleryUrls,
-        attributes: row.attributes,
-        vendorLogoUrl: row.vendorLogoUrl,
-        createdAt: row.createdAt,
-        vendorCreatedAt: row.vendorCreatedAt,
-        categoryLabel: row.categoryLabel,
-      });
+      setApiMeta(apiMetaFromRow(row));
     } catch {
       const cached = itemById(productId);
       setRawListing(cached ?? null);
       setApiMeta(null);
     }
-  }, [live, productId]);
+  }, [initialListing, live, productId]);
 
   const loadRelated = useCallback(async (detail: ProductDetail) => {
     if (!live) {
@@ -143,22 +173,32 @@ export function ProductDetailView({ productId }: Props) {
       return;
     }
     try {
-      const rows = await apiFetch<ApiListing[]>(`/api/listings`, {
-        skipAuthRetry: true,
-        credentials: "omit",
-      });
-      const items = rows.map(toProductCardItem);
-      syncLiveListings(items);
-      const vendorItems = detail.vendorId
-        ? items.filter(
-            (x) =>
-              String(x.id) !== String(detail.id) &&
-              rows.find((r) => r.id === String(x.id))?.vendorId ===
-                detail.vendorId,
+      const excludeId = String(detail.id);
+      const vendorPromise = detail.vendorId
+        ? apiFetch<ApiListing[]>(
+            relatedListingsPath({
+              vendorId: detail.vendorId,
+              excludeId,
+            }),
+            { skipAuthRetry: true, credentials: "omit" },
           )
-        : similarByVendor(items, detail);
+        : Promise.resolve([] as ApiListing[]);
+      const similarPromise = apiFetch<ApiListing[]>(
+        relatedListingsPath({
+          category: detail.c,
+          excludeId,
+        }),
+        { skipAuthRetry: true, credentials: "omit" },
+      );
+      const [vendorRows, similarRows] = await Promise.all([
+        vendorPromise,
+        similarPromise,
+      ]);
+      const vendorItems = vendorRows.map(toProductCardItem);
+      const similarItems = similarRows.map(toProductCardItem);
+      syncLiveListings([...vendorItems, ...similarItems]);
       setFromSeller(vendorItems.slice(0, 6));
-      setSimilar(similarByCategory(items, detail));
+      setSimilar(similarByCategory(similarItems, detail));
     } catch {
       setFromSeller([]);
       setSimilar([]);

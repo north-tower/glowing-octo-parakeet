@@ -92,11 +92,15 @@ where p.active
   and c.visible
   and (p.stock is null or p.stock > 0)
   and ($1::text[] is null or p.category = any($1::text[]))
+  and ($3::uuid is null or p.vendor_id = $3::uuid)
+  and ($4::uuid is null or p.id <> $4::uuid)
 order by p.created_at desc
 limit $2`;
 
 export type ListPublicListingsOpts = {
   limit?: number;
+  vendorId?: string | null;
+  excludeId?: string | null;
 };
 
 function slimListRow(row: PublicListingRow): PublicListingRow {
@@ -117,6 +121,8 @@ export async function listPublicListings(
   const r = await q<ListingRow>(LISTINGS_SQL, [
     leaves,
     clampListingLimit(opts?.limit),
+    opts?.vendorId ?? null,
+    opts?.excludeId ?? null,
   ]);
   return r.rows.map((row) => slimListRow(shapeListing(row)));
 }
