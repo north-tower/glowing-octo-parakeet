@@ -54,6 +54,7 @@ export type ProductCreateInput = {
   description: string;
   emoji: string;
   imageDataUrl?: string;
+  galleryDataUrls?: string[];
   price: number;
   stock?: number | null;
 };
@@ -171,6 +172,42 @@ export async function createProduct(
       }
       throw err;
     }
+  }
+
+  const extra = (data.galleryDataUrls ?? []).slice(0, 3);
+  if (extra.length) {
+    const galleryUrls: string[] = [];
+    for (let i = 0; i < extra.length; i += 1) {
+      const parsed = parseImageDataUrl(extra[i]!);
+      if (!parsed) {
+        throw new ProductError(400, "invalid_image");
+      }
+      try {
+        galleryUrls.push(
+          await uploadProductImage(
+            v.id,
+            p.id,
+            parsed.bytes,
+            parsed.contentType,
+            `g${i + 1}`,
+          ),
+        );
+      } catch (err) {
+        listingCreateDebug("gallery-upload", {
+          failed: true,
+          index: i,
+          storage: err instanceof StorageError,
+        });
+        if (err instanceof StorageError) {
+          throw new ProductError(503, "image_upload_failed");
+        }
+        throw err;
+      }
+    }
+    await db.q(
+      "update products set gallery_urls = $2::text[] where id = $1",
+      [p.id, galleryUrls],
+    );
   }
 
   await audit("product_add", ownerId, ip, { product: p.id });

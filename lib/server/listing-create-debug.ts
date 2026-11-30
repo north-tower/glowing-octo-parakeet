@@ -48,6 +48,7 @@ export function summarizeCreateBody(body: unknown): Record<string, unknown> {
           "description",
           "emoji",
           "imageDataUrl",
+          "galleryDataUrls",
           "price",
           "stock",
         ].includes(k),

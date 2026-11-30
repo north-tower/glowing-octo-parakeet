@@ -58,6 +58,7 @@ export async function POST(req: Request) {
         description: d.description,
         emoji: d.emoji,
         imageDataUrl: d.imageDataUrl,
+        galleryDataUrls: d.galleryDataUrls,
         price: d.price,
         stock: d.stock,
       },

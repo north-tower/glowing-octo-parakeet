@@ -9,6 +9,11 @@ import {
   type CategoryPublicApiRow,
 } from "@/lib/nakuru/use-categories";
 import {
+  IconCamera,
+  IconPlus,
+  IconX,
+} from "@/components/app/icons/LineIcons";
+import {
   useEffect,
   useMemo,
   useRef,
@@ -18,7 +23,6 @@ import {
 import { SearchableCategorySelect } from "@/components/app/vendor/SearchableCategorySelect";
 import {
   defaultListingCategorySlug,
-  listingCategoryBreadcrumb,
   listingLeavesForVendor,
   parentSlugForCustomCategory,
   vendorRootLabels,
@@ -40,6 +44,8 @@ type Props = {
   onPublished?: () => void;
 };
 
+const PHOTO_SLOTS = 4;
+
 export function VendorProductForm({
   vendorId,
   vendorCategories,
@@ -55,9 +61,7 @@ export function VendorProductForm({
   const [rootSlug, setRootSlug] = useState<string | null>(null);
   const listingOptions = useMemo(
     () =>
-      rootSlug
-        ? listingLeavesForVendor(directoryRows, [rootSlug])
-        : [],
+      rootSlug ? listingLeavesForVendor(directoryRows, [rootSlug]) : [],
     [directoryRows, rootSlug],
   );
   const officialOptions = listingOptions.filter((r) => r.kind === "official");
@@ -76,14 +80,16 @@ export function VendorProductForm({
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
-  const [listingImage, setListingImage] = useState("");
+  const [photos, setPhotos] = useState<(string | null)[]>(() =>
+    Array.from({ length: PHOTO_SLOTS }, () => null),
+  );
   const [imageBusy, setImageBusy] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const photoSlotRef = useRef(0);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [catCreateBusy, setCatCreateBusy] = useState(false);
-  const [newCategoryName, setNewCategoryName] = useState("");
 
   const preferredDefault = useMemo(
     () =>
@@ -176,15 +182,19 @@ export function VendorProductForm({
     setDescription("");
     setPrice("");
     setStock("");
-    setListingImage("");
+    setPhotos(Array.from({ length: PHOTO_SLOTS }, () => null));
   };
 
-  const onListingImage = async (file: File | undefined) => {
+  const onListingImage = async (file: File | undefined, slot: number) => {
     if (!file || imageBusy) return;
     setImageBusy(true);
     try {
       const dataUrl = await resizeImageFile(file, 960, MAX_IMAGE_BYTES);
-      setListingImage(dataUrl);
+      setPhotos((prev) => {
+        const next = [...prev];
+        next[slot] = dataUrl;
+        return next;
+      });
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
       if (code === "type") {
@@ -245,6 +255,7 @@ export function VendorProductForm({
       }
     }
 
+    const filled = photos.filter((p): p is string => Boolean(p));
     const body: Record<string, unknown> = {
       vendorId,
       category: selectedSlug,
@@ -256,21 +267,12 @@ export function VendorProductForm({
     if (mode === "shop" && stockVal !== undefined) {
       body.stock = stockVal;
     }
-    if (listingImage) {
-      body.imageDataUrl = listingImage;
+    if (filled[0]) {
+      body.imageDataUrl = filled[0];
     }
-
-    console.info("[listing-create] client submit", {
-      vendorId,
-      category: selectedSlug,
-      titleLen: trimmedTitle.length,
-      descLen: description.trim().length,
-      price: priceNum,
-      mode,
-      stock: stockVal ?? null,
-      hasImage: Boolean(listingImage),
-      imageChars: listingImage.length,
-    });
+    if (filled.length > 1) {
+      body.galleryDataUrls = filled.slice(1);
+    }
 
     setBusy(true);
     try {
@@ -278,16 +280,11 @@ export function VendorProductForm({
         method: "POST",
         body: JSON.stringify(body),
       });
-      console.info("[listing-create] client ok");
       toast("Listing published.");
       resetCreateForm();
       onPublished?.();
     } catch (err) {
       if (err instanceof ApiError) {
-        console.error("[listing-create] client api error", {
-          status: err.status,
-          error: err.body.error,
-        });
         if (err.body.error === "area_required") {
           toast("Set your shop area on the profile first.");
           return;
@@ -308,8 +305,6 @@ export function VendorProductForm({
           toast("Photo upload failed. Try again in a moment.");
           return;
         }
-      } else {
-        console.error("[listing-create] client unexpected", err);
       }
       toast("Could not publish. Check the fields and try again.");
     } finally {
@@ -317,15 +312,12 @@ export function VendorProductForm({
     }
   };
 
-  const selectedLabel = listingCategoryBreadcrumb(
-    selectedSlug,
-    directoryRows,
-  );
+  const selectedRoot = mainCategories.find((r) => r.slug === rootSlug);
 
   if (!mainCategories.length) {
     return (
       <div className="card">
-        <div className="t">Publish a listing</div>
+        <div className="t">Publish a Listing</div>
         <div className="m">
           Categories could not be loaded. Refresh the page and try again.
         </div>
@@ -340,42 +332,119 @@ export function VendorProductForm({
       data-shop-sections={shopSections.join(",")}
     >
       <div className="vendor-listing-form-hd">
-        <div className="t">Publish a listing</div>
-        <div className="m">
-          {shopArea
-            ? `Buyers will see this listing in ${shopArea}.`
-            : "Set your shop area on the profile above. You can fill this form now; publishing stays locked until the area is set."}
+        <div>
+          <div className="t">Publish a Listing</div>
+          <div className="m">
+            {shopArea ? (
+              <>
+                Visible to buyers in{" "}
+                <strong className="listing-area-badge">{shopArea}</strong> & Nakuru
+              </>
+            ) : (
+              "Set your shop area above. You can fill this form now; publishing stays locked until the area is set."
+            )}
+          </div>
         </div>
+        <button
+          type="button"
+          className="vendor-listing-clear"
+          disabled={busy}
+          onClick={resetCreateForm}
+        >
+          Clear
+        </button>
       </div>
 
-      <div className="vendor-listing-form-body">
-        <div className="vendor-listing-form-main">
-      <label>Main category</label>
-      <div className="m" style={{ marginBottom: 8 }}>
-        Choose a section, then pick a subcategory.
-      </div>
-      <div
-        className="row"
-        style={{ flexWrap: "wrap", gap: 8, marginBottom: 12 }}
-      >
-        {mainCategories.map((row) => (
-          <button
-            key={row.slug}
-            type="button"
-            className={`chip${rootSlug === row.slug ? " on" : ""}`}
-            aria-pressed={rootSlug === row.slug}
-            disabled={busy}
-            onClick={() => setRootSlug(row.slug)}
-          >
-            {row.label}
-          </button>
-        ))}
+      <div className="listing-photos">
+        <div className="listing-photos-hd">
+          <label>
+            Product Photos <span className="req">*</span>
+          </label>
+          <span>Up to 4 photos</span>
+        </div>
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+          disabled={busy || imageBusy}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            void onListingImage(f, photoSlotRef.current);
+          }}
+        />
+        <div className="listing-photo-grid">
+          {photos.map((src, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`listing-photo-slot${i === 0 ? " is-main" : ""}${src ? " has-img" : ""}`}
+              disabled={busy || imageBusy}
+              onClick={() => {
+                if (src) {
+                  setPhotos((prev) => {
+                    const next = [...prev];
+                    next[i] = null;
+                    return next;
+                  });
+                  return;
+                }
+                photoSlotRef.current = i;
+                imageInputRef.current?.click();
+              }}
+            >
+              {src ? (
+                <>
+                  <img src={src} alt={i === 0 ? "Main photo" : `Photo ${i + 1}`} />
+                  <span className="listing-photo-remove" aria-hidden>
+                    <IconX size={12} />
+                  </span>
+                  {i === 0 ? <span className="listing-photo-main-tag">Main</span> : null}
+                </>
+              ) : i === 0 ? (
+                <>
+                  <IconPlus size={20} />
+                  <span>Main Photo</span>
+                </>
+              ) : (
+                <>
+                  <IconCamera size={16} />
+                  <span>+ Add</span>
+                </>
+              )}
+            </button>
+          ))}
+        </div>
+        <p className="listing-photos-hint">
+          {imageBusy
+            ? "Processing photo…"
+            : "Tap a slot to add or remove • JPG, PNG or WebP (Max 5MB)"}
+        </p>
       </div>
 
-      <label>Subcategory</label>
-      <div className="m" style={{ marginBottom: 8 }}>
-        {selectedLabel || "Pick a subcategory"}
-      </div>
+      <label htmlFor="vp-listing-root">Category</label>
+      <SearchableCategorySelect
+        id="vp-listing-root"
+        value={rootSlug ?? ""}
+        disabled={busy}
+        officialOptions={mainCategories}
+        communityOptions={[]}
+        createBusy={catCreateBusy}
+        hideGroupHeaders
+        placeholder="Scroll or type to create"
+        onCreateCustom={createCustomCategory}
+        onChange={(slug) => {
+          setRootSlug(slug || null);
+        }}
+      />
+
+      <label htmlFor="vp-listing-cat">
+        Subcategory
+        {selectedRoot ? (
+          <span className="listing-subcat-hint"> in {selectedRoot.label}</span>
+        ) : null}
+      </label>
       <SearchableCategorySelect
         id="vp-listing-cat"
         value={selectedSlug ?? preferredDefault ?? ""}
@@ -383,37 +452,15 @@ export function VendorProductForm({
         officialOptions={officialOptions}
         communityOptions={communityOptions}
         createBusy={catCreateBusy}
+        hideGroupHeaders
+        placeholder="Search or add subcategory"
         onCreateCustom={createCustomCategory}
         onChange={(slug) => {
           setSelectedSlug(slug || null);
         }}
       />
 
-      <label htmlFor="vp-new-cat">New category name</label>
-      <div className="row cat-create-row">
-        <input
-          id="vp-new-cat"
-          maxLength={40}
-          placeholder="e.g. Cyber"
-          value={newCategoryName}
-          disabled={busy || catCreateBusy}
-          onChange={(e) => setNewCategoryName(e.target.value)}
-        />
-        <button
-          type="button"
-          className="btn s"
-          disabled={busy || catCreateBusy || newCategoryName.trim().length < 2}
-          onClick={() => {
-            void createCustomCategory(newCategoryName).then((ok) => {
-              if (ok) setNewCategoryName("");
-            });
-          }}
-        >
-          {catCreateBusy ? "Adding…" : "Add category"}
-        </button>
-      </div>
-
-      <label htmlFor="vp-title">Title</label>
+      <label htmlFor="vp-title">Product Title</label>
       <input
         ref={titleInputRef}
         id="vp-title"
@@ -421,104 +468,54 @@ export function VendorProductForm({
         name="listing-title"
         autoComplete="off"
         maxLength={80}
-        placeholder="e.g. Men's size 42 sneakers"
+        placeholder="e.g., Dairy Lick High Phosphorus 10kg"
         value={title}
         disabled={busy}
         onChange={(e) => setTitle(e.target.value)}
       />
 
-      <label htmlFor="vp-desc">Description (optional)</label>
-      <textarea
-        id="vp-desc"
-        name="listing-description"
-        maxLength={500}
-        rows={4}
-        placeholder="e.g. Size 42, worn twice, box included"
-        value={description}
-        disabled={busy}
-        onChange={(e) => setDescription(e.target.value)}
-        aria-describedby="vp-desc-hint"
-      />
-      <div className="m" id="vp-desc-hint" style={{ marginTop: 4 }}>
-        {description.length}/500 — sizes, what&apos;s included, condition
-      </div>
-        </div>
-
-        <div className="vendor-listing-form-aside">
-          <label>Photo</label>
-          <input
-            ref={imageInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            disabled={busy || imageBusy}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              void onListingImage(f);
-            }}
-          />
-          <div className="listing-photo-row">
-            <button
-              type="button"
-              className="btn s"
-              disabled={busy || imageBusy}
-              onClick={() => imageInputRef.current?.click()}
-            >
-              {imageBusy
-                ? "Processing…"
-                : listingImage
-                  ? "Change photo"
-                  : "Add photo"}
-            </button>
-            {listingImage ? (
-              <button
-                type="button"
-                className="btn s"
-                disabled={busy || imageBusy}
-                onClick={() => setListingImage("")}
-              >
-                Remove
-              </button>
-            ) : null}
-          </div>
-          {listingImage ? (
-            <div className="listing-photo-preview vendor-listing-photo-preview">
-              <img src={listingImage} alt="Listing preview" />
-            </div>
-          ) : (
-            <div className="m">
-              JPG, PNG, or WebP up to 5 MB. Shown on the catalog card.
-            </div>
-          )}
-        </div>
-
-        <div className="vendor-listing-form-pricing">
+      <div className="listing-price-row">
+        <div>
           <label htmlFor="vp-price">Price (KES)</label>
           <input
             ref={priceInputRef}
             id="vp-price"
             inputMode="numeric"
-            placeholder="e.g. 2500"
+            placeholder="2,500"
             value={price}
             disabled={busy}
             onChange={(e) => setPrice(e.target.value)}
           />
-
-          {selectedListingMode === "shop" ? (
-            <>
-              <label htmlFor="vp-stock">Stock (optional)</label>
-              <input
-                id="vp-stock"
-                inputMode="numeric"
-                placeholder="Leave empty if unlimited"
-                value={stock}
-                disabled={busy}
-                onChange={(e) => setStock(e.target.value)}
-              />
-            </>
-          ) : null}
         </div>
+        {selectedListingMode === "shop" ? (
+          <div>
+            <label htmlFor="vp-stock">Stock Qty</label>
+            <input
+              id="vp-stock"
+              inputMode="numeric"
+              placeholder="Unlimited"
+              value={stock}
+              disabled={busy}
+              onChange={(e) => setStock(e.target.value)}
+            />
+          </div>
+        ) : null}
+      </div>
+
+      <label htmlFor="vp-desc">Description (Optional)</label>
+      <textarea
+        id="vp-desc"
+        name="listing-description"
+        maxLength={500}
+        rows={4}
+        placeholder="Include weight, sizes, brand, condition, or delivery notes…"
+        value={description}
+        disabled={busy}
+        onChange={(e) => setDescription(e.target.value)}
+        aria-describedby="vp-desc-hint"
+      />
+      <div className="m listing-desc-count" id="vp-desc-hint">
+        {description.length}/500
       </div>
 
       <button
@@ -526,7 +523,7 @@ export function VendorProductForm({
         className="btn full vendor-listing-form-submit"
         disabled={busy}
       >
-        {busy ? "Publishing…" : "Publish listing"}
+        {busy ? "Publishing…" : "Publish Listing"}
       </button>
     </form>
   );

@@ -31,9 +31,14 @@ function listingModeForSlug(
 type Props = {
   toast: (msg: string) => void;
   reloadToken?: number;
+  onCountChange?: (count: number) => void;
 };
 
-export function VendorStockPanel({ toast, reloadToken = 0 }: Props) {
+export function VendorStockPanel({
+  toast,
+  reloadToken = 0,
+  onCountChange,
+}: Props) {
   const { rows: directoryRows } = useCategories();
   const [listings, setListings] = useState<VendorProductRow[] | null>(null);
   const [listError, setListError] = useState(false);
@@ -48,11 +53,12 @@ export function VendorStockPanel({ toast, reloadToken = 0 }: Props) {
       const data = await apiFetch<VendorProductRow[]>("/api/vendor/products");
       setListings(data);
       setListError(false);
+      onCountChange?.(data.length);
     } catch {
       setListError(true);
       setListings([]);
     }
-  }, []);
+  }, [onCountChange]);
 
   useEffect(() => {
     void loadListings();

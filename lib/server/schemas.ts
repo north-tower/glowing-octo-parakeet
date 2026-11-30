@@ -46,6 +46,7 @@ export const productNew = z
     description: z.string().trim().max(500).default(""),
     emoji: z.string().trim().min(1).max(8).default("🛍️"),
     imageDataUrl: imageDataUrl.optional(),
+    galleryDataUrls: z.array(imageDataUrl).max(3).optional(),
     price: money,
     stock: z.number().int().min(0).max(100_000).nullable().optional(),
   })

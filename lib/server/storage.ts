@@ -44,6 +44,7 @@ export async function uploadProductImage(
   productId: string,
   bytes: Buffer,
   contentType: "image/jpeg" | "image/png" | "image/webp",
+  fileKey = "",
 ): Promise<string> {
   const ext =
     contentType === "image/png"
@@ -51,7 +52,8 @@ export async function uploadProductImage(
       : contentType === "image/webp"
         ? "webp"
         : "jpg";
-  const path = `${vendorId}/${productId}.${ext}`;
+  const stem = fileKey ? `${productId}-${fileKey}` : productId;
+  const path = `${vendorId}/${stem}.${ext}`;
   const supabase = storageClient();
   const { error } = await supabase.storage.from(PRODUCT_BUCKET).upload(path, bytes, {
     contentType,
