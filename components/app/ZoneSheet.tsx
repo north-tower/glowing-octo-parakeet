@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { ZONES } from "@/lib/nakuru/data/zones";
-import { homeCopy } from "@/lib/nakuru/home-i18n";
+import { LocationPickerList } from "@/components/app/LocationPickerList";
 import type { LandingLang } from "@/lib/nakuru/i18n";
-import { IconCheck, IconMapPin } from "@/components/app/icons/LineIcons";
 
 type Props = {
   open: boolean;
@@ -37,115 +35,6 @@ function trapFocus(container: HTMLElement, e: KeyboardEvent) {
   }
 }
 
-const IN_ZONE = Object.keys(ZONES).filter((z) => !z.startsWith("Outside"));
-const OUTSIDE = Object.keys(ZONES).find((z) => z.startsWith("Outside"));
-
-function ZoneOptions({
-  area,
-  lang,
-  onSelect,
-  onClose,
-  nakuruOnly,
-  onUseLocation,
-  useLocationBusy,
-}: {
-  area: string;
-  lang: LandingLang;
-  onSelect: (zone: string) => void;
-  onClose: () => void;
-  nakuruOnly?: boolean;
-  onUseLocation?: () => void;
-  useLocationBusy?: boolean;
-}) {
-  const titleId = useId();
-  const showOutside = Boolean(OUTSIDE) && !nakuruOnly;
-  return (
-    <>
-      <h2 id={titleId} className="pwa-sheet-title">
-        {nakuruOnly
-          ? lang === "sw"
-            ? "Eneo la duka"
-            : "Shop area"
-          : homeCopy("zoneSheetTitle", lang)}
-      </h2>
-      {onUseLocation ? (
-        <button
-          type="button"
-          className="btn s zone-sheet-locate"
-          disabled={useLocationBusy}
-          onClick={() => onUseLocation()}
-        >
-          <IconMapPin size={18} />
-          {useLocationBusy
-            ? lang === "sw"
-              ? "Inatafuta eneo…"
-              : "Finding your location…"
-            : lang === "sw"
-              ? "Tumia eneo langu"
-              : "Use my location"}
-        </button>
-      ) : null}
-      <ul
-        className="zone-sheet-list"
-        role="listbox"
-        aria-label={homeCopy("zoneSheetTitle", lang)}
-      >
-        {IN_ZONE.map((z) => {
-          const selected = z === area;
-          return (
-            <li key={z} role="none">
-              <button
-                type="button"
-                role="option"
-                aria-selected={selected}
-                className={`zone-sheet-row${selected ? " is-selected" : ""}`}
-                onClick={() => {
-                  onSelect(z);
-                  onClose();
-                }}
-              >
-                <span className="zone-sheet-label">{z}</span>
-                {selected ? (
-                  <span className="zone-sheet-check" aria-hidden>
-                    <IconCheck size={20} />
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {showOutside && OUTSIDE ? (
-        <>
-          <div className="zone-sheet-divider" role="separator" />
-          <button
-            type="button"
-            className={`zone-sheet-row zone-sheet-row--waitlist${
-              area === OUTSIDE ? " is-selected" : ""
-            }`}
-            onClick={() => {
-              onSelect(OUTSIDE);
-              onClose();
-            }}
-          >
-            <span className="zone-sheet-label">
-              <span className="zone-sheet-wait-name">{OUTSIDE}</span>
-              <span className="zone-sheet-wait-hint m">
-                {homeCopy("zoneWaitlistHint", lang)}
-              </span>
-            </span>
-            {area === OUTSIDE ? (
-              <span className="zone-sheet-check" aria-hidden>
-                <IconCheck size={20} />
-              </span>
-            ) : null}
-          </button>
-        </>
-      ) : null}
-    </>
-  );
-}
-
 export function ZoneSheet({
   open,
   area,
@@ -170,8 +59,8 @@ export function ZoneSheet({
     const prev = variant === "sheet" ? document.body.style.overflow : "";
     if (variant === "sheet") document.body.style.overflow = "hidden";
   const panel = sheetRef.current;
-    const firstBtn = panel?.querySelector<HTMLElement>("button");
-    firstBtn?.focus();
+    const search = panel?.querySelector<HTMLElement>("input[type='search']");
+    (search ?? panel?.querySelector<HTMLElement>("button"))?.focus();
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -238,11 +127,13 @@ export function ZoneSheet({
           role="dialog"
           aria-modal="true"
         >
-          <ZoneOptions
+          <LocationPickerList
             area={area}
             lang={lang}
-            onSelect={onSelect}
-            onClose={onClose}
+            onSelect={(zone) => {
+              onSelect(zone);
+              onClose();
+            }}
             nakuruOnly={nakuruOnly}
             onUseLocation={onUseLocation}
             useLocationBusy={useLocationBusy}
@@ -269,11 +160,13 @@ export function ZoneSheet({
         onTouchEnd={onTouchEnd}
       >
         <div className="pwa-sheet-handle" aria-hidden />
-        <ZoneOptions
+        <LocationPickerList
           area={area}
           lang={lang}
-          onSelect={onSelect}
-          onClose={onClose}
+          onSelect={(zone) => {
+            onSelect(zone);
+            onClose();
+          }}
           nakuruOnly={nakuruOnly}
           onUseLocation={onUseLocation}
           useLocationBusy={useLocationBusy}

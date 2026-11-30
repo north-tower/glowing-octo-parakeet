@@ -1,5 +1,5 @@
 import { ITEMS } from "@/lib/nakuru/data/items";
-import { ZONES } from "@/lib/nakuru/data/zones";
+import { normalizeLocation } from "@/lib/nakuru/locations";
 import type { LandingLang } from "@/lib/nakuru/i18n";
 import type {
   AssistantAction,
@@ -13,9 +13,7 @@ function lang(ctx: AssistantContext): LandingLang {
 }
 
 function zoneList(): string {
-  return Object.keys(ZONES)
-    .filter((z) => !z.startsWith("Outside"))
-    .join(", ");
+  return "Nakuru neighbourhoods (searchable), Molo, Naivasha, Gilgil";
 }
 
 export function searchProducts(query: string, limit = 3) {
@@ -132,18 +130,7 @@ export function buildIntentReply(
           ],
         },
       ];
-      const lower = userText.toLowerCase();
-      const aliases: Record<string, string> = {
-        milimani: "Milimani",
-        lanet: "Lanet",
-        "section 58": "Section 58",
-        "free area": "Free Area",
-        cbd: "Town/CBD",
-        town: "Town/CBD",
-      };
-      const mentioned =
-        Object.keys(ZONES).find((z) => lower.includes(z.toLowerCase())) ??
-        Object.entries(aliases).find(([k]) => lower.includes(k))?.[1];
+      const mentioned = normalizeLocation(userText);
       if (mentioned) {
         parts.push({
           type: "action",

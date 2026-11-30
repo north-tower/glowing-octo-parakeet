@@ -6,7 +6,7 @@ import { homeCategoryLabel, homeCopy } from "@/lib/nakuru/home-i18n";
 import type { HomeFilters } from "@/lib/nakuru/home-filters";
 import type { LandingLang } from "@/lib/nakuru/i18n";
 import type { ListingMode } from "@/lib/nakuru/types";
-import { NAKURU_AREA_KEYS } from "@/lib/nakuru/data/zones";
+import { LocationPickerList } from "@/components/app/LocationPickerList";
 import { useCategories } from "@/lib/nakuru/use-categories";
 
 const TYPES: { id: ListingMode | ""; labelKey: "filterTypeAll" | "filterTypeShop" | "filterTypeServices" | "filterTypeProperty" | "filterTypeCars" }[] = [
@@ -128,16 +128,12 @@ export function FilterSheet({
       </fieldset>
       <fieldset className="home-filter-fieldset">
         <legend>{homeCopy("filterZone", lang)}</legend>
-        <select
-          value={draftZone}
-          onChange={(e) => setDraftZone(e.target.value)}
-        >
-          {NAKURU_AREA_KEYS.map((z) => (
-            <option key={z} value={z}>
-              {z}
-            </option>
-          ))}
-        </select>
+        <LocationPickerList
+          area={draftZone}
+          lang={lang}
+          showTitle={false}
+          onSelect={setDraftZone}
+        />
       </fieldset>
       <label className="home-filter-check">
         <input
