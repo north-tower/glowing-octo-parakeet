@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { relatedListingsPath, shouldFetchRelated } from "./related-listings";
+import {
+  relatedListingsPath,
+  shouldFetchRelated,
+  type RelatedListings,
+} from "./related-listings";
 
 describe("relatedListingsPath", () => {
   it("builds a vendor query with exclude and limit 6", () => {
@@ -26,7 +30,7 @@ describe("shouldFetchRelated", () => {
     expect(shouldFetchRelated({ fromSeller: [], similar: [] })).toBe(false);
     expect(
       shouldFetchRelated({
-        fromSeller: [{ id: "a" } as never],
+        fromSeller: [{ id: "a" } as RelatedListings["fromSeller"][number]],
         similar: [],
       }),
     ).toBe(false);
