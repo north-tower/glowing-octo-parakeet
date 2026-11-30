@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   createContext,
   useCallback,
@@ -20,9 +21,25 @@ import {
 } from "@/lib/nakuru/reducer";
 import type { NakuruState, TabId } from "@/lib/nakuru/types";
 import { AppAuthProvider } from "@/components/app/AppAuthProvider";
-import { AssistantUiProvider } from "@/components/app/assistant/AssistantUiProvider";
 import { InstallProvider } from "@/components/app/pwa/InstallProvider";
+import { assistantLoadMode } from "@/lib/nakuru/assistant-load-mode";
 import { requestInstallRetrigger } from "@/lib/nakuru/pwa-engage";
+
+const EagerAssistant = dynamic(
+  () =>
+    import("@/components/app/assistant/AssistantUiEngine").then(
+      (m) => m.AssistantUiEngine,
+    ),
+  { ssr: true },
+);
+
+const LazyAssistant = dynamic(
+  () =>
+    import("@/components/app/assistant/LazyAssistantUiProvider").then(
+      (m) => m.LazyAssistantUiProvider,
+    ),
+  { ssr: true },
+);
 
 type NakuruContextValue = {
   state: NakuruState;
@@ -169,7 +186,11 @@ export function AppProvider({ children }: ProviderProps) {
     <AppAuthProvider>
       <NakuruContext.Provider value={value}>
         <InstallProvider>
-          <AssistantUiProvider>{children}</AssistantUiProvider>
+          {assistantLoadMode(pathname) === "lazy" ? (
+            <LazyAssistant>{children}</LazyAssistant>
+          ) : (
+            <EagerAssistant>{children}</EagerAssistant>
+          )}
         </InstallProvider>
         <div
           id="toast"

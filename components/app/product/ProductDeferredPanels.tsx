@@ -6,7 +6,7 @@ import { DeferUntilVisible } from "@/components/app/product/DeferUntilVisible";
 import { ListingComments } from "@/components/app/product/ListingComments";
 import { ListingInAppMessages } from "@/components/app/product/ListingInAppMessages";
 import { ListingSafety } from "@/components/app/product/ListingSafety";
-import { useAssistantUi } from "@/components/app/assistant/AssistantUiProvider";
+import { useAssistantUi } from "@/components/app/assistant/assistant-ui-context";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
 import type { LandingLang } from "@/lib/nakuru/i18n";
 
