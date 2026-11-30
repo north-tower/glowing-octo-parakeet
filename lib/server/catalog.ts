@@ -2,6 +2,13 @@ import type { ListingMode } from "@/lib/nakuru/types";
 import { listingAttributesWithShopArea } from "@/lib/nakuru/vendor-area";
 import { listLeafSlugsInSubtree, resolveCategorySlug } from "./category-tree";
 import { q } from "./db";
+import { clampListingLimit } from "./listing-limit";
+
+export {
+  clampListingLimit,
+  HOME_LISTING_LIMIT,
+  PUBLIC_LISTING_LIMIT,
+} from "./listing-limit";
 
 const NO_MATCH = "__none__";
 
@@ -86,16 +93,32 @@ where p.active
   and (p.stock is null or p.stock > 0)
   and ($1::text[] is null or p.category = any($1::text[]))
 order by p.created_at desc
-limit 200`;
+limit $2`;
+
+export type ListPublicListingsOpts = {
+  limit?: number;
+};
+
+function slimListRow(row: PublicListingRow): PublicListingRow {
+  return {
+    ...row,
+    description: null,
+    galleryUrls: [],
+  };
+}
 
 export async function listPublicListings(
   category: string | null | undefined,
+  opts?: ListPublicListingsOpts,
 ): Promise<PublicListingRow[]> {
   const leaves = await visibleLeafSlugsOrNone(category);
   if (leaves === NO_MATCH) return [];
 
-  const r = await q<ListingRow>(LISTINGS_SQL, [leaves]);
-  return r.rows.map(shapeListing);
+  const r = await q<ListingRow>(LISTINGS_SQL, [
+    leaves,
+    clampListingLimit(opts?.limit),
+  ]);
+  return r.rows.map((row) => slimListRow(shapeListing(row)));
 }
 
 export async function getPublicListingById(

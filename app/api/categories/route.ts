@@ -12,6 +12,7 @@ import {
   listVisibleCategories,
   upsertCommunityCategory,
 } from "@/lib/server/categories";
+import { PUBLIC_CATALOG_CACHE } from "@/lib/server/http-cache";
 import { bearerUser, requireRole } from "@/lib/server/middleware";
 
 const categoryNew = z
@@ -31,13 +32,13 @@ export async function GET(req: Request) {
       const rows = await listVisibleCategories();
       const tree = buildCategoryTree(rows);
       return NextResponse.json(tree, {
-        headers: { "Cache-Control": "public, max-age=15" },
+        headers: { "Cache-Control": PUBLIC_CATALOG_CACHE },
       });
     }
 
     const rows = await listVisibleCategories(parent);
     return NextResponse.json(rows, {
-      headers: { "Cache-Control": "public, max-age=15" },
+      headers: { "Cache-Control": PUBLIC_CATALOG_CACHE },
     });
   } catch (err) {
     console.error("[GET /api/categories]", err);

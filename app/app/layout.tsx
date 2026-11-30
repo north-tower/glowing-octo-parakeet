@@ -41,6 +41,12 @@ export default function NakuruAppLayout({
 }) {
   return (
     <NakuruAppBody>
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            'document.body.classList.remove("landing");document.body.classList.add("app");',
+        }}
+      />
       <Suspense fallback={null}>
         <AppProvider>{children}</AppProvider>
       </Suspense>

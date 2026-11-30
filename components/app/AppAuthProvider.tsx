@@ -6,6 +6,7 @@ import {
 } from "@/lib/nakuru/api";
 import { clearAppMode } from "@/lib/nakuru/app-mode";
 import {
+  accessTokenUnexpired,
   clearAccessToken,
   getAccessToken,
   setAccessToken,
@@ -100,6 +101,10 @@ export function AppAuthProvider({ children }: Props) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
+      if (accessTokenUnexpired(getAccessToken())) {
+        if (!cancelled) setReady(true);
+        return;
+      }
       const ok = await login();
       if (!ok) {
         const demo = readDemoSession();
