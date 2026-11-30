@@ -21,6 +21,8 @@ type Props = {
   onCreateCustom?: (label: string) => boolean | void | Promise<boolean | void>;
   createBusy?: boolean;
   groupOfficialBy?: (row: DirectoryCategory) => string;
+  placeholder?: string;
+  hideGroupHeaders?: boolean;
 };
 
 function matchesLabel(label: string, query: string): boolean {
@@ -59,6 +61,8 @@ export function SearchableCategorySelect({
   onCreateCustom,
   createBusy,
   groupOfficialBy,
+  placeholder = "Search categories…",
+  hideGroupHeaders,
 }: Props) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -211,7 +215,7 @@ export function SearchableCategorySelect({
           autoComplete="off"
           enterKeyHint="done"
           disabled={disabled}
-          placeholder="Search categories…"
+          placeholder={placeholder}
           value={open ? query : selectedLabel}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -296,9 +300,11 @@ export function SearchableCategorySelect({
                   {groupOfficialRows(filteredOfficial, groupOfficialBy).map(
                     (section) => (
                       <div key={section.title}>
+                        {!hideGroupHeaders && section.title ? (
                         <div className="cat-combo-group" role="presentation">
                           {section.title}
                         </div>
+                        ) : null}
                         {section.rows.map((row) => {
                           optionIndex += 1;
                           const idx = optionIndex;
