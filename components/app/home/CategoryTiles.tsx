@@ -79,22 +79,24 @@ export function CategoryTiles({ lang, onCategory, onSeeAll }: Props) {
           return (
             <div key={row.slug} className="cat-tiles-item" role="listitem">
               <BrowseStyleTileButton
-                icon={visual.icon}
                 tint={visual.tint}
                 image={visual.image}
                 label={row.label}
                 onActivate={() => onCategory(row.slug)}
-              />
+              >
+                <visual.icon size={22} strokeWidth={1.75} />
+              </BrowseStyleTileButton>
             </div>
           );
         })}
         <div className="cat-tiles-item" role="listitem">
           <BrowseStyleTileButton
-            icon={LayoutGrid}
             tint="stone"
             label={homeCopy("allCategoriesTile", lang)}
             onActivate={onSeeAll}
-          />
+          >
+            <LayoutGrid size={22} strokeWidth={1.75} />
+          </BrowseStyleTileButton>
         </div>
       </div>
       <button

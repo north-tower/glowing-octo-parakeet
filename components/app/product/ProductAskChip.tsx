@@ -1,7 +1,7 @@
 "use client";
 
 import { AssistantEntryChip } from "@/components/app/assistant/AssistantEntryChip";
-import { useAssistantUi } from "@/components/app/assistant/AssistantUiProvider";
+import { useAssistantUi } from "@/components/app/assistant/assistant-ui-context";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
 import type { LandingLang } from "@/lib/nakuru/i18n";
 

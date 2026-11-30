@@ -1,11 +1,11 @@
-import type { LucideIcon } from "lucide-react";
 import type { CategoryTint } from "@/components/app/category/browse/categories";
+import type { CategoryIconKey } from "@/lib/nakuru/category-icons";
 
 export type ListingCardBadge = "verified" | "featured" | "hot" | "new";
 
 export type ListingCardCategory = {
   tint: CategoryTint;
-  icon: LucideIcon;
+  icon: CategoryIconKey;
 };
 
 export type ListingCardAction = "viewing" | "quote";

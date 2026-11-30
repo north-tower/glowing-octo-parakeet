@@ -11,6 +11,7 @@ import {
 } from "@/lib/nakuru/listing-image";
 import { LISTING_TINT_TILE } from "@/components/app/listing/listing-tints";
 import type { ListingCardCategory } from "@/components/app/listing/listing-card-types";
+import { placeholderForIconKey } from "@/lib/nakuru/category-placeholder";
 
 type Props = {
   title: string;
@@ -41,7 +42,7 @@ export function ListingCardMedia({
   const resolvedUrl =
     imageUrl && !isPlaceholderImage(imageUrl) ? imageUrl : undefined;
   const showPhoto = Boolean(resolvedUrl && imgOk);
-  const Icon = category.icon;
+  const Icon = placeholderForIconKey(category.icon).icon;
   const tint = LISTING_TINT_TILE[category.tint];
   const contain = isExtremePhotoAspect(
     natural?.w ?? imageWidth,

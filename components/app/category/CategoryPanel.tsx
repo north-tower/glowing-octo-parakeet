@@ -140,13 +140,14 @@ export function CategoryPanel({
               return (
                 <div key={k} className="cat-popular-item" role="listitem">
                   <BrowseStyleTileButton
-                    icon={visual.icon}
                     tint={visual.tint}
                     label={label}
                     onActivate={() =>
                       dispatch({ type: "SELECT_TOPC", index: k })
                     }
-                  />
+                  >
+                    <visual.icon size={22} strokeWidth={1.75} />
+                  </BrowseStyleTileButton>
                 </div>
               );
             })}
@@ -158,13 +159,14 @@ export function CategoryPanel({
                 return (
                   <div key={row.slug} className="cat-popular-item">
                     <BrowseStyleTileButton
-                      icon={visual.icon}
                       tint={visual.tint}
                       label={row.label}
                       onActivate={() =>
                         dispatch({ type: "SET_CAT", cat: row.slug })
                       }
-                    />
+                    >
+                      <visual.icon size={22} strokeWidth={1.75} />
+                    </BrowseStyleTileButton>
                   </div>
                 );
               })}

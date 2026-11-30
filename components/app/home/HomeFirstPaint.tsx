@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, LayoutGrid } from "lucide-react";
+import { ArrowRight, BadgeCheck } from "lucide-react";
 import { BrandLogoMark } from "@/components/app/BrandLogoMark";
 import { BrowseStyleTileLink } from "@/components/app/category/browse/BrowseStyleTile";
 import { ListingCard } from "@/components/app/listing/ListingCard";
@@ -201,10 +201,10 @@ export function HomeFirstPaint({ data }: { data: HomeBootstrap }) {
                     <div key={row.slug} className="cat-tiles-item" role="listitem">
                       <BrowseStyleTileLink
                         href={homeFiltersHref({ cat: row.slug })}
-                        icon={visual.icon}
                         tint={visual.tint}
                         image={visual.image}
                         label={row.label}
+                        presentationSlug={row.slug}
                       />
                     </div>
                   );
@@ -212,7 +212,6 @@ export function HomeFirstPaint({ data }: { data: HomeBootstrap }) {
                 <div className="cat-tiles-item" role="listitem">
                   <BrowseStyleTileLink
                     href="/app?tab=cat"
-                    icon={LayoutGrid}
                     tint="stone"
                     label={homeCopy("allCategoriesTile", LANG)}
                   />

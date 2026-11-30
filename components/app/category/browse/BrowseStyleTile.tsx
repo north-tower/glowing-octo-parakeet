@@ -2,27 +2,47 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import type { LucideIcon } from "lucide-react";
+import { LayoutGrid } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   CATEGORY_TINT_CLASSES,
   type CategoryTint,
 } from "@/components/app/category/browse/categories";
+import { presentationForSlug } from "@/lib/nakuru/category-presentation";
 
 type VisualProps = {
   label: string;
-  icon: LucideIcon;
   tint: CategoryTint;
   image?: string | null;
   count?: string;
   selected?: boolean;
+  /** Resolved inside this client module so RSC never receives a Lucide constructor. */
+  presentationSlug?: string;
+  children?: ReactNode;
 };
+
+function TileIcon({
+  presentationSlug,
+  children,
+}: {
+  presentationSlug?: string;
+  children?: ReactNode;
+}) {
+  if (children) return children;
+  if (!presentationSlug) {
+    return <LayoutGrid size={22} strokeWidth={1.75} />;
+  }
+  const Icon = presentationForSlug(presentationSlug).icon;
+  return <Icon size={22} strokeWidth={1.75} />;
+}
 
 function TileBody({
   label,
-  icon: Icon,
   tint,
   image,
   count,
+  presentationSlug,
+  children,
 }: Omit<VisualProps, "selected">) {
   const tintMod = CATEGORY_TINT_CLASSES[tint];
   return (
@@ -42,7 +62,7 @@ function TileBody({
             draggable={false}
           />
         ) : (
-          <Icon size={22} strokeWidth={1.75} />
+          <TileIcon presentationSlug={presentationSlug}>{children}</TileIcon>
         )}
       </span>
       <span className="browse-tile__label">{label}</span>
@@ -64,12 +84,13 @@ type ButtonProps = VisualProps & {
 export function BrowseStyleTileLink({
   href,
   label,
-  icon,
   tint,
   image,
   count,
   selected = false,
   ariaLabel,
+  presentationSlug,
+  children,
 }: LinkProps) {
   return (
     <Link
@@ -80,23 +101,26 @@ export function BrowseStyleTileLink({
     >
       <TileBody
         label={label}
-        icon={icon}
         tint={tint}
         image={image}
         count={count}
-      />
+        presentationSlug={presentationSlug}
+      >
+        {children}
+      </TileBody>
     </Link>
   );
 }
 
 export function BrowseStyleTileButton({
   label,
-  icon,
   tint,
   image,
   count,
   onActivate,
   ariaLabel,
+  presentationSlug,
+  children,
 }: ButtonProps) {
   return (
     <button
@@ -107,11 +131,13 @@ export function BrowseStyleTileButton({
     >
       <TileBody
         label={label}
-        icon={icon}
         tint={tint}
         image={image}
         count={count}
-      />
+        presentationSlug={presentationSlug}
+      >
+        {children}
+      </TileBody>
     </button>
   );
 }
