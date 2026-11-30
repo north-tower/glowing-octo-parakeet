@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import "./nakuru/styles.css";
+import { bodyClassForPath } from "@/lib/nakuru/body-class";
 import { nakuruFontClassName } from "@/lib/nakuru/fonts";
 import {
   defaultShareImages,
@@ -83,11 +85,12 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const pathname = (await headers()).get("x-pathname");
   return (
     <html lang="en-KE" data-theme="light" className={nakuruFontClassName}>
-      {/* Phase 3: scope `landing` to `/` only via route layout */}
-      <body className="landing">
+      {/* Path-based shell class so /app SSR matches the inline body-class script. */}
+      <body className={bodyClassForPath(pathname)} suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd()) }}
