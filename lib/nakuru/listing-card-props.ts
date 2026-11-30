@@ -64,7 +64,7 @@ export function listingToCardProps(
     imageCount: gallery.length > 0 ? gallery.length : undefined,
     imageWidth: Number(item.attrs?.imageWidth) || undefined,
     imageHeight: Number(item.attrs?.imageHeight) || undefined,
-    category: { tint: visual.tint, icon: visual.icon },
+    category: { tint: visual.tint, icon: visual.key },
     seller: vendorName(item),
     sellerVerified: item.v === 1,
     location: loc ?? zoneLabel ?? "",

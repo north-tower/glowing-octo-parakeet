@@ -47,9 +47,10 @@ export function CategoriesSection() {
                       key={row.slug}
                       href={`/app?tab=cat&side=${row.slug}`}
                       label={row.label}
-                      icon={visual.icon}
                       tint={visual.tint}
-                    />
+                    >
+                      <visual.icon size={22} strokeWidth={1.75} />
+                    </BrowseStyleTileLink>
                   );
                 })}
               </div>

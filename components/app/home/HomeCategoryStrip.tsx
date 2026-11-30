@@ -27,13 +27,14 @@ export function HomeCategoryStrip({ lang, onCategory, onSeeAll }: Props) {
           return (
             <div key={k} className="home-cat-strip-item" role="listitem">
               <BrowseStyleTileButton
-                icon={visual.icon}
                 tint={visual.tint}
                 label={
                   t[3] ? homeTopCategoryLabel(t[3], lang) : t[1]
                 }
                 onActivate={() => onCategory(k)}
-              />
+              >
+                <visual.icon size={22} strokeWidth={1.75} />
+              </BrowseStyleTileButton>
             </div>
           );
         })}
