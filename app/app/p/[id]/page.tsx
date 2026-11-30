@@ -20,6 +20,7 @@ import {
   SITE_NAME,
 } from "@/lib/seo/site";
 import { cleanDescription } from "@/lib/nakuru/clean-description";
+import { ListingHeroHints } from "@/components/app/product/ListingHeroHints";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -184,12 +185,15 @@ export default async function ProductDetailPage({ params }: PageProps) {
   return (
     <>
       {listing && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: jsonLdString(listingJsonLd(id, listing)),
-          }}
-        />
+        <>
+          <ListingHeroHints src={listingImages(listing)[0]} />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: jsonLdString(listingJsonLd(id, listing)),
+            }}
+          />
+        </>
       )}
       <Suspense fallback={<ProductDetailShellLoading />}>
         <ProductDetailShell

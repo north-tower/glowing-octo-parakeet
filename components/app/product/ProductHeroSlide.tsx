@@ -31,6 +31,7 @@ export function ProductHeroSlide({ title, src, containHero, icon }: Props) {
       fill
       sizes={productImageSizes("hero")}
       priority
+      fetchPriority="high"
       placeholder="blur"
       blurDataURL={LISTING_BLUR_DATA_URL}
       unoptimized={!isOptimizablePhotoUrl(src)}
