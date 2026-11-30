@@ -5,11 +5,14 @@ import { ProductDetailShellLoading } from "@/components/app/loading/LoadingUi";
 import { ProductDetailShell } from "@/components/app/ProductDetailShell";
 import { getPublicListingById } from "@/lib/server/catalog";
 import { itemById } from "@/lib/nakuru/data/items";
+import { demoRelatedListings } from "@/lib/nakuru/demo-related";
 import { isLiveCatalogEnabled } from "@/lib/nakuru/catalog-live";
 import {
   listingFromDemo,
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
+import { loadRelatedListings } from "@/lib/server/load-related-listings";
+import type { RelatedListings } from "@/lib/nakuru/related-listings";
 import {
   absoluteUrl,
   jsonLdString,
@@ -29,6 +32,20 @@ function listingImages(row: ApiListing): string[] {
 function listingArea(row: ApiListing): string | undefined {
   return row.attributes?.location;
 }
+
+const emptyRelated = (): RelatedListings => ({ fromSeller: [], similar: [] });
+
+const loadRelated = cache(
+  async (listing: ApiListing | null): Promise<RelatedListings> => {
+    if (!listing) return emptyRelated();
+    if (!isLiveCatalogEnabled()) return demoRelatedListings(listing);
+    try {
+      return await loadRelatedListings(listing);
+    } catch {
+      return emptyRelated();
+    }
+  },
+);
 
 const loadListing = cache(async (id: string): Promise<ApiListing | null> => {
   if (!isLiveCatalogEnabled()) {
@@ -163,6 +180,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const { id } = await params;
   const listing = await loadListing(id);
   if (isLiveCatalogEnabled() && !listing) notFound();
+  const related = await loadRelated(listing);
   return (
     <>
       {listing && (
@@ -174,7 +192,11 @@ export default async function ProductDetailPage({ params }: PageProps) {
         />
       )}
       <Suspense fallback={<ProductDetailShellLoading />}>
-        <ProductDetailShell productId={id} initialListing={listing} />
+        <ProductDetailShell
+          productId={id}
+          initialListing={listing}
+          related={related}
+        />
       </Suspense>
     </>
   );

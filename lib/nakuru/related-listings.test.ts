@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relatedListingsPath } from "./related-listings";
+import { relatedListingsPath, shouldFetchRelated } from "./related-listings";
 
 describe("relatedListingsPath", () => {
   it("builds a vendor query with exclude and limit 6", () => {
@@ -18,5 +18,21 @@ describe("relatedListingsPath", () => {
         excludeId: "p1",
       }),
     ).toBe("/api/listings?category=shop&exclude=p1&limit=6");
+  });
+});
+
+describe("shouldFetchRelated", () => {
+  it("skips client fetches when the server already passed related rows", () => {
+    expect(shouldFetchRelated({ fromSeller: [], similar: [] })).toBe(false);
+    expect(
+      shouldFetchRelated({
+        fromSeller: [{ id: "a" } as never],
+        similar: [],
+      }),
+    ).toBe(false);
+  });
+
+  it("fetches only when there is no server payload", () => {
+    expect(shouldFetchRelated(undefined)).toBe(true);
   });
 });
