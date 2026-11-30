@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   CategoryIcon,
   isCategoryIconKey,
@@ -16,6 +16,7 @@ import {
 } from "@/components/app/icons/LineIcons";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
 import type { LandingLang } from "@/lib/nakuru/i18n";
+import { shouldMountGalleryImage } from "@/lib/nakuru/gallery-eager";
 import {
   isOptimizablePhotoUrl,
   LISTING_BLUR_DATA_URL,
@@ -33,6 +34,7 @@ type Props = {
   saved: boolean;
   onShare: () => void;
   onSave: () => void;
+  hero?: ReactNode;
 };
 
 function isIconKey(icon: string): icon is CategoryIconKey {
@@ -50,6 +52,7 @@ export function ListingGallery({
   saved,
   onShare,
   onSave,
+  hero,
 }: Props) {
   const labelId = useId();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -115,13 +118,16 @@ export function ListingGallery({
               showPhoto(i) ? `${title}, photo ${i + 1}` : title
             }
           >
-            {showPhoto(i) && src(i) ? (
+            {i === 0 && hero ? (
+              hero
+            ) : showPhoto(i) && src(i) && shouldMountGalleryImage(i, index) ? (
               <Image
                 src={src(i)!}
                 alt={i === 0 ? title : `${title} ${i + 1}`}
                 fill
                 sizes={productImageSizes("hero")}
-                priority={i === 0}
+                priority={i === 0 && !hero}
+                loading={i === 0 ? "eager" : "lazy"}
                 placeholder="blur"
                 blurDataURL={LISTING_BLUR_DATA_URL}
                 unoptimized={!isOptimizablePhotoUrl(src(i)!)}

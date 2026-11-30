@@ -53,3 +53,49 @@ export function toProductCardItem(api: ApiListing): Listing {
     createdAt: api.createdAt ?? null,
   };
 }
+
+export function apiMetaFromRow(
+  row: ApiListing,
+): Pick<
+  ApiListing,
+  | "vendor"
+  | "vendorId"
+  | "galleryUrls"
+  | "attributes"
+  | "vendorLogoUrl"
+  | "createdAt"
+  | "vendorCreatedAt"
+  | "categoryLabel"
+> {
+  return {
+    vendor: row.vendor,
+    vendorId: row.vendorId,
+    galleryUrls: row.galleryUrls,
+    attributes: row.attributes,
+    vendorLogoUrl: row.vendorLogoUrl,
+    createdAt: row.createdAt,
+    vendorCreatedAt: row.vendorCreatedAt,
+    categoryLabel: row.categoryLabel,
+  };
+}
+
+export function listingFromDemo(demo: Listing): ApiListing {
+  const gallery = (demo.imgs ?? []).filter(Boolean);
+  return {
+    id: String(demo.id),
+    category: demo.c,
+    categoryLabel: demo.categoryLabel,
+    listingMode: demo.listingMode,
+    title: demo.t,
+    description: demo.desc ?? demo.s,
+    emoji: typeof demo.e === "string" ? demo.e : "📦",
+    imageUrl: demo.img ?? gallery[0] ?? null,
+    galleryUrls: gallery,
+    attributes: demo.attrs ?? {},
+    price: demo.p,
+    vendor: demo.vn ?? demo.s,
+    verified: demo.v === 1,
+    vendorLogoUrl: null,
+    createdAt: demo.createdAt ?? null,
+  };
+}

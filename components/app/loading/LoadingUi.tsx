@@ -168,14 +168,9 @@ export function ProductDetailShellLoading() {
       aria-busy="true"
       aria-label="Loading product"
     >
-      <MotionSafeHeaderPlaceholder />
       <main id="v" className="pd-main">
         <ProductDetailSkeleton />
       </main>
     </div>
   );
-}
-
-function MotionSafeHeaderPlaceholder() {
-  return <div className="load-hd-skel load-hd-skel--detail" aria-hidden />;
 }

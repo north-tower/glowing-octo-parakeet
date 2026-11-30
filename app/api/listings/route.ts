@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
-import {
-  clampListingLimit,
-  listPublicListings,
-  PUBLIC_LISTING_LIMIT,
-} from "@/lib/server/catalog";
+import { listPublicListings } from "@/lib/server/catalog";
 import { PUBLIC_CATALOG_CACHE } from "@/lib/server/http-cache";
+import { parsePublicListingsSearchParams } from "@/lib/server/public-listings-query";
 
 export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const category = url.searchParams.get("category");
-  const limitRaw = url.searchParams.get("limit");
-  const limit = clampListingLimit(
-    limitRaw == null || limitRaw === "" ? undefined : Number(limitRaw),
-    PUBLIC_LISTING_LIMIT,
-  );
+  const query = parsePublicListingsSearchParams(new URL(req.url));
+  if (query.invalidVendor) {
+    return NextResponse.json([], {
+      headers: { "Cache-Control": PUBLIC_CATALOG_CACHE },
+    });
+  }
   try {
-    const rows = await listPublicListings(category, { limit });
+    const rows = await listPublicListings(query.category, {
+      limit: query.limit,
+      vendorId: query.vendorId,
+      excludeId: query.excludeId,
+    });
     return NextResponse.json(rows, {
       headers: { "Cache-Control": PUBLIC_CATALOG_CACHE },
     });

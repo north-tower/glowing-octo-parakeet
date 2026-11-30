@@ -1,4 +1,4 @@
-import { AssistantEntryChip } from "@/components/app/assistant/AssistantEntryChip";
+import type { ReactNode } from "react";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
 import type { LandingLang } from "@/lib/nakuru/i18n";
 
@@ -7,7 +7,7 @@ type Props = {
   callHref: string | null;
   whatsappHref: string | null;
   onMessage: () => void;
-  onAsk: () => void;
+  askSlot?: ReactNode;
 };
 
 export function ListingQuickActions({
@@ -15,7 +15,7 @@ export function ListingQuickActions({
   callHref,
   whatsappHref,
   onMessage,
-  onAsk,
+  askSlot,
 }: Props) {
   return (
     <div className="pd-actions">
@@ -39,12 +39,7 @@ export function ListingQuickActions({
           {homeCopy("productMessageSeller", lang)}
         </button>
       </div>
-      <div className="assistant-entry-row">
-        <AssistantEntryChip
-          label={homeCopy("assistantEntryProduct", lang)}
-          onClick={onAsk}
-        />
-      </div>
+      {askSlot}
     </div>
   );
 }

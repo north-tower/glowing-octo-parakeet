@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPublicListingById } from "@/lib/server/catalog";
+import { listingByIdCacheControl } from "@/lib/server/listing-by-id-cache";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -11,7 +12,7 @@ export async function GET(_req: Request, context: RouteContext) {
       return NextResponse.json({ error: "not_found" }, { status: 404 });
     }
     return NextResponse.json(row, {
-      headers: { "Cache-Control": "public, max-age=60" },
+      headers: { "Cache-Control": listingByIdCacheControl() },
     });
   } catch (err) {
     console.error("[GET /api/listings/:id]", err);
