@@ -12,6 +12,7 @@ import {
 import { homeCopy } from "@/lib/nakuru/home-i18n";
 import type { LandingLang } from "@/lib/nakuru/i18n";
 import { signInHref } from "@/lib/nakuru/post-sign-in-tab";
+import { shouldLoadPublicComments } from "@/lib/nakuru/public-comments-load";
 import Link from "next/link";
 
 const UUID_RE =
@@ -20,6 +21,7 @@ const UUID_RE =
 type Props = {
   lang: LandingLang;
   productId: string;
+  visible?: boolean;
 };
 
 function commentErrorCopy(code: string, lang: LandingLang): string {
@@ -34,7 +36,7 @@ function isStaffRole(role: string | undefined): boolean {
   return role === "admin" || role === "support";
 }
 
-export function ListingComments({ lang, productId }: Props) {
+export function ListingComments({ lang, productId, visible = true }: Props) {
   const { user, ready } = useAuth();
   const liveId = UUID_RE.test(productId) ? productId : null;
 
@@ -50,8 +52,13 @@ export function ListingComments({ lang, productId }: Props) {
   const canModerate = signedIn && user && isStaffRole(user.role);
 
   const load = useCallback(async () => {
-    if (!liveId) {
-      setLoading(false);
+    if (
+      !shouldLoadPublicComments({
+        visible,
+        liveId,
+      })
+    ) {
+      if (!liveId) setLoading(false);
       return;
     }
     try {
@@ -66,7 +73,7 @@ export function ListingComments({ lang, productId }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [liveId, lang]);
+  }, [liveId, lang, visible]);
 
   useEffect(() => {
     void load();

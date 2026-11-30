@@ -16,6 +16,7 @@ import {
 } from "@/components/app/icons/LineIcons";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
 import type { LandingLang } from "@/lib/nakuru/i18n";
+import { shouldMountGalleryImage } from "@/lib/nakuru/gallery-eager";
 import {
   isOptimizablePhotoUrl,
   LISTING_BLUR_DATA_URL,
@@ -115,13 +116,14 @@ export function ListingGallery({
               showPhoto(i) ? `${title}, photo ${i + 1}` : title
             }
           >
-            {showPhoto(i) && src(i) ? (
+            {showPhoto(i) && src(i) && shouldMountGalleryImage(i, index) ? (
               <Image
                 src={src(i)!}
                 alt={i === 0 ? title : `${title} ${i + 1}`}
                 fill
                 sizes={productImageSizes("hero")}
                 priority={i === 0}
+                loading={i === 0 ? "eager" : "lazy"}
                 placeholder="blur"
                 blurDataURL={LISTING_BLUR_DATA_URL}
                 unoptimized={!isOptimizablePhotoUrl(src(i)!)}

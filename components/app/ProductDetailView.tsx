@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { appHrefForDetailNavTab } from "@/lib/nakuru/detail-nav-tab";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ProductDetailSkeleton } from "@/components/app/loading/LoadingUi";
+import {
+  CommentsSkeleton,
+  ProductDetailSkeleton,
+} from "@/components/app/loading/LoadingUi";
 import { isCategoryIconKey, type CategoryIconKey } from "@/lib/nakuru/category-icons";
 import { itemById, ITEMS } from "@/lib/nakuru/data/items";
 import { MAX_CART_QTY } from "@/lib/nakuru/data/constants";
@@ -17,6 +20,7 @@ import {
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
 import { relatedListingsPath } from "@/lib/nakuru/related-listings";
+import { shouldFetchVendorRelated } from "@/lib/nakuru/vendor-related";
 import {
   categoryTint,
   listingDisplayPrice,
@@ -33,6 +37,7 @@ import { useListingAct } from "@/lib/nakuru/use-listing-act";
 import { recordProductOpen } from "@/lib/nakuru/pwa-engage";
 import { usePwaInstall } from "@/components/app/pwa/InstallProvider";
 import { useNakuruApp } from "@/components/app/AppProvider";
+import { DeferUntilVisible } from "@/components/app/product/DeferUntilVisible";
 import { ListingComments } from "@/components/app/product/ListingComments";
 import { ListingInAppMessages } from "@/components/app/product/ListingInAppMessages";
 import { ListingGallery } from "@/components/app/product/ListingGallery";
@@ -174,7 +179,7 @@ export function ProductDetailView({ productId, initialListing }: Props) {
     }
     try {
       const excludeId = String(detail.id);
-      const vendorPromise = detail.vendorId
+      const vendorPromise = shouldFetchVendorRelated(detail.vendorId)
         ? apiFetch<ApiListing[]>(
             relatedListingsPath({
               vendorId: detail.vendorId,
@@ -453,23 +458,29 @@ export function ProductDetailView({ productId, initialListing }: Props) {
             onQty={setShopQty}
           />
 
-          <ListingComments lang={lang} productId={productId} />
+          <DeferUntilVisible placeholder={<CommentsSkeleton />}>
+            <ListingComments lang={lang} productId={productId} />
+          </DeferUntilVisible>
 
           <div ref={messageRef}>
-            <ListingInAppMessages
-              lang={lang}
-              productId={productId}
-              vendorName={detail.vendorName}
-              vendorInitials={
-                detail.vendorName
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((w) => w[0])
-                  .join("")
-                  .toUpperCase()
-              }
-              verified={verified}
-            />
+            <DeferUntilVisible
+              placeholder={<div className="card pd-card pd-seller" aria-hidden />}
+            >
+              <ListingInAppMessages
+                lang={lang}
+                productId={productId}
+                vendorName={detail.vendorName}
+                vendorInitials={
+                  detail.vendorName
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((w) => w[0])
+                    .join("")
+                    .toUpperCase()
+                }
+                verified={verified}
+              />
+            </DeferUntilVisible>
           </div>
 
           <ListingSafety
