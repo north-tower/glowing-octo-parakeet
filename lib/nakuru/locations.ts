@@ -69,28 +69,34 @@ function matchScore(rawFold: string, candidates: string[]): number {
   return 0;
 }
 
+type LocationMatch = { name: string; score: number; len: number };
+
+function betterMatch(current: LocationMatch | null, next: LocationMatch): LocationMatch {
+  if (!current) return next;
+  if (next.score > current.score) return next;
+  if (next.score === current.score && next.len > current.len) return next;
+  return current;
+}
+
 export function normalizeLocation(raw: string | null | undefined): string | null {
   if (!raw?.trim()) return null;
   const rawFold = fold(raw);
-  let best: { name: string; score: number; len: number } | null = null;
+  let best: LocationMatch | null = null;
 
-  const consider = (name: string, aliases: string[] | undefined) => {
+  const scored = (name: string, aliases: string[] | undefined): LocationMatch | null => {
     const score = matchScore(rawFold, aliasFolds(name, aliases));
-    if (!score) return;
-    const len = fold(name).length;
-    if (
-      !best ||
-      score > best.score ||
-      (score === best.score && len > best.len)
-    ) {
-      best = { name, score, len };
-    }
+    if (!score) return null;
+    return { name, score, len: fold(name).length };
   };
 
-  for (const e of NAKURU_ESTATES) consider(e.name, e.aliases);
+  for (const e of NAKURU_ESTATES) {
+    const hit = scored(e.name, e.aliases);
+    if (hit) best = betterMatch(best, hit);
+  }
   for (const t of LOCATION_TOWNS) {
     if (t.id === "nakuru") continue;
-    consider(t.name, undefined);
+    const hit = scored(t.name, undefined);
+    if (hit) best = betterMatch(best, hit);
   }
 
   return best?.name ?? null;
