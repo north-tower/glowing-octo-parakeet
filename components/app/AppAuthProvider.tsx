@@ -4,8 +4,10 @@ import {
   apiFetch,
   refreshAccessToken,
 } from "@/lib/nakuru/api";
+import { hasRefreshHint } from "@/lib/nakuru/session-refresh";
 import { clearAppMode } from "@/lib/nakuru/app-mode";
 import {
+  accessTokenUnexpired,
   clearAccessToken,
   getAccessToken,
   setAccessToken,
@@ -100,6 +102,19 @@ export function AppAuthProvider({ children }: Props) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
+      if (accessTokenUnexpired(getAccessToken())) {
+        if (!cancelled) setReady(true);
+        return;
+      }
+      if (!hasRefreshHint()) {
+        const demo = readDemoSession();
+        if (demo && !cancelled) {
+          setEmail(demo.email);
+          syncToken(demo.access);
+        }
+        if (!cancelled) setReady(true);
+        return;
+      }
       const ok = await login();
       if (!ok) {
         const demo = readDemoSession();

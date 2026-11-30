@@ -26,5 +26,7 @@ describe("SEO_AREAS", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     expect(areaBySlug("lanet")?.name).toBe("Lanet");
+    expect(areaBySlug("kiamunyi")?.name).toBe("Kiamunyi");
+    expect(areaBySlug("molo")?.name).toBe("Molo");
   });
 });

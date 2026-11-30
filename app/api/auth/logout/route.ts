@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  REFRESH_COOKIE,
-  refreshCookieOptions,
-} from "@/lib/server/auth";
+import { REFRESH_COOKIE, clearSessionCookies } from "@/lib/server/auth";
 import { revokeRefresh } from "@/lib/server/tokens";
 
 export async function POST(req: Request) {
@@ -16,9 +13,6 @@ export async function POST(req: Request) {
   }
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(REFRESH_COOKIE, "", {
-    ...refreshCookieOptions(true),
-    maxAge: 0,
-  });
+  clearSessionCookies(res);
   return res;
 }

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { NAKURU_BOX } from "@/lib/nakuru/geo";
 import { ZONES } from "@/lib/nakuru/data/zones";
 import { audit } from "./audit";
 import type { PoolClient } from "pg";
@@ -48,7 +49,7 @@ export type CustomerOrderRow = {
   code?: string;
 };
 
-const BOX = { s: -0.37, n: -0.24, w: 36.0, e: 36.16 };
+const BOX = NAKURU_BOX;
 
 const OPEN = ["placed", "accepted", "ready", "out_for_delivery"];
 

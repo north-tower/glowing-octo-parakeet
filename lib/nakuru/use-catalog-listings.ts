@@ -17,20 +17,37 @@ type CacheEntry = {
 };
 
 const responseCache = new Map<string, CacheEntry>();
+const inflight = new Map<string, Promise<ApiListing[]>>();
 
 function cacheKey(category: string | "all" | null | undefined): string {
   if (!category || category === "all") return "all";
   return category;
 }
 
+export function seedListingsCache(
+  category: string | "all" | null | undefined,
+  rows: ApiListing[],
+): void {
+  responseCache.set(cacheKey(category), { at: Date.now(), rows });
+}
+
+function cachedRows(
+  category: string | "all" | null | undefined,
+): ApiListing[] | null {
+  const hit = responseCache.get(cacheKey(category));
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.rows;
+  return null;
+}
+
 async function fetchListingsCached(
   category?: string | "all" | null,
 ): Promise<ApiListing[]> {
   const key = cacheKey(category);
-  const hit = responseCache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-    return hit.rows;
-  }
+  const hit = cachedRows(category);
+  if (hit) return hit;
+
+  const pending = inflight.get(key);
+  if (pending) return pending;
 
   const params = new URLSearchParams();
   if (category && category !== "all") {
@@ -39,13 +56,20 @@ async function fetchListingsCached(
   const qs = params.toString();
   const path = qs ? `/api/listings?${qs}` : "/api/listings";
 
-  const rows = await apiFetch<ApiListing[]>(path, {
+  const req = apiFetch<ApiListing[]>(path, {
     skipAuthRetry: true,
     credentials: "omit",
+  }).then((rows) => {
+    responseCache.set(key, { at: Date.now(), rows });
+    return rows;
   });
 
-  responseCache.set(key, { at: Date.now(), rows });
-  return rows;
+  inflight.set(key, req);
+  try {
+    return await req;
+  } finally {
+    inflight.delete(key);
+  }
 }
 
 function listingsMatchQuery(items: Listing[], q: string): Listing[] {
@@ -77,13 +101,26 @@ export function useCatalogListings({
   category = "all",
   query = "",
 }: UseCatalogListingsOpts) {
-  const [items, setItems] = useState<Listing[]>([]);
-  const [loading, setLoading] = useState(enabled);
+  const initial = enabled ? cachedRows(category) : null;
+  const [items, setItems] = useState<Listing[]>(() =>
+    initial ? initial.map(toProductCardItem) : [],
+  );
+  const [loading, setLoading] = useState(enabled && !initial);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!enabled) {
       setItems([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    const hit = cachedRows(category);
+    if (hit) {
+      const mapped = hit.map(toProductCardItem);
+      syncLiveListings(mapped);
+      setItems(mapped);
       setError(null);
       setLoading(false);
       return;

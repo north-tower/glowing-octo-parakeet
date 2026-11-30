@@ -1,18 +1,7 @@
-import { ZONES } from "@/lib/nakuru/data/zones";
+import { NAKURU_ESTATES } from "@/lib/nakuru/data/locations";
 
-/** Rough bounds for Nakuru town and nearby estates (same as order delivery checks). */
-export const NAKURU_BOX = { s: -0.37, n: -0.24, w: 36.0, e: 36.16 };
-
-/** Approximate center points for nearest-zone matching (WGS84). */
-const ZONE_CENTROIDS: Record<string, { lat: number; lng: number }> = {
-  "Town/CBD": { lat: -0.2833, lng: 36.0667 },
-  Milimani: { lat: -0.292, lng: 36.078 },
-  "Section 58": { lat: -0.308, lng: 36.095 },
-  Lanet: { lat: -0.265, lng: 36.13 },
-  "Free Area": { lat: -0.288, lng: 36.105 },
-};
-
-const NAKURU_ZONE_KEYS = Object.keys(ZONES).filter((z) => !z.startsWith("Outside"));
+/** Rough bounds covering Nakuru town and listed estates (not Molo/Naivasha/Gilgil). */
+export const NAKURU_BOX = { s: -0.38, n: -0.16, w: 35.96, e: 36.22 };
 
 export type GeoErrorCode =
   | "unsupported"
@@ -57,15 +46,15 @@ function haversineKm(
   return r * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/** Picks the closest Nakuru delivery zone for GPS coordinates. */
+/** Picks the closest Nakuru estate for GPS coordinates. */
 export function nearestNakuruZone(lat: number, lng: number): string | null {
   if (!inNakuruBox(lat, lng)) return null;
   let best: { zone: string; km: number } | null = null;
-  for (const zone of NAKURU_ZONE_KEYS) {
-    const c = ZONE_CENTROIDS[zone];
+  for (const estate of NAKURU_ESTATES) {
+    const c = estate.centroid;
     if (!c) continue;
     const km = haversineKm(lat, lng, c.lat, c.lng);
-    if (!best || km < best.km) best = { zone, km };
+    if (!best || km < best.km) best = { zone: estate.name, km };
   }
   return best?.zone ?? null;
 }

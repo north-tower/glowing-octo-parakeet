@@ -12,6 +12,14 @@ function resolveUrl(path: string): string {
 }
 
 const REFRESH_PATH = "/api/auth/refresh";
+const SESSION_HINT_COOKIE = "nh_rt";
+
+export function hasRefreshHint(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.cookie
+    .split(";")
+    .some((part) => part.trim().startsWith(`${SESSION_HINT_COOKIE}=`));
+}
 
 let refreshInFlight: Promise<string | null> | null = null;
 

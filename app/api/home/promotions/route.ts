@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { PUBLIC_CATALOG_CACHE } from "@/lib/server/http-cache";
 import {
   heroPromotionToJson,
   listLiveHeroPromotions,
@@ -8,7 +9,7 @@ export async function GET() {
   try {
     const rows = await listLiveHeroPromotions();
     return NextResponse.json(rows.map(heroPromotionToJson), {
-      headers: { "Cache-Control": "public, max-age=30" },
+      headers: { "Cache-Control": PUBLIC_CATALOG_CACHE },
     });
   } catch (err) {
     console.error("[GET /api/home/promotions]", err);

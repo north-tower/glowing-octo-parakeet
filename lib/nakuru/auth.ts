@@ -23,6 +23,7 @@ export function clearAccessToken(): void {
 type JwtPayload = {
   sub?: string;
   role?: string;
+  exp?: number;
 };
 
 /** Decode JWT claims for UI only (no signature verification). */
@@ -38,6 +39,18 @@ export function userFromAccessToken(
     role: payload.role,
     ...(email ? { email } : {}),
   };
+}
+
+const ACCESS_EXPIRY_SKEW_MS = 30_000;
+
+export function accessTokenUnexpired(
+  token: string | null,
+  nowMs = Date.now(),
+): boolean {
+  if (!token) return false;
+  const payload = decodeJwtPayload(token);
+  if (typeof payload?.exp !== "number") return false;
+  return payload.exp * 1000 > nowMs + ACCESS_EXPIRY_SKEW_MS;
 }
 
 function decodeJwtPayload(token: string): JwtPayload | null {

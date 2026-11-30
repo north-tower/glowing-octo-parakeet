@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
@@ -74,12 +75,14 @@ export function HeroSection() {
             <p className="featured-kicker">
               <Bi en="Featured discovery" sw="Kilele cha sasa" />
             </p>
-            <img
+            <Image
               className="featured-photo"
               src="/images/hero-featured-home.png"
               alt="Modern living room with open kitchen, listed as a featured home on NakuruHub"
               width={900}
               height={680}
+              priority
+              sizes="(max-width: 720px) 92vw, (max-width: 1024px) 42vw, 450px"
             />
             <div className="featured-chip">
               <Bi en="Local finds, closer to home" sw="Vitu vya karibu na nyumbani" />

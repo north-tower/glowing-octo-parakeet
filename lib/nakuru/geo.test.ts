@@ -23,4 +23,9 @@ describe("inNakuruBox", () => {
   it("rejects distant points", () => {
     expect(inNakuruBox(0, 37)).toBe(false);
   });
+
+  it("includes Bahati and excludes Naivasha", () => {
+    expect(inNakuruBox(-0.2, 36.12)).toBe(true);
+    expect(inNakuruBox(-0.717, 36.431)).toBe(false);
+  });
 });

@@ -11,7 +11,7 @@ import {
   type HomeSort,
 } from "@/lib/nakuru/home-filters";
 import type { LandingLang } from "@/lib/nakuru/i18n";
-import { NAKURU_AREA_KEYS } from "@/lib/nakuru/data/zones";
+import { LocationPickerList } from "@/components/app/LocationPickerList";
 
 const SORT_LABEL: Record<HomeSort, HomeCopyKey> = {
   newest: "pickedSortNewest",
@@ -211,16 +211,12 @@ export function FilterBar({
       </fieldset>
       <fieldset className="home-filter-fieldset">
         <legend>{homeCopy("filterZone", lang)}</legend>
-        <select
-          value={zone}
-          onChange={(e) => onZone?.(e.target.value)}
-        >
-          {NAKURU_AREA_KEYS.map((z) => (
-            <option key={z} value={z}>
-              {z}
-            </option>
-          ))}
-        </select>
+        <LocationPickerList
+          area={zone}
+          lang={lang}
+          showTitle={false}
+          onSelect={(z) => onZone?.(z)}
+        />
       </fieldset>
       <fieldset className="home-filter-fieldset">
         <legend>{homeCopy("filterCategory", lang)}</legend>
