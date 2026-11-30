@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import {
   REFRESH_COOKIE,
-  refreshCookieOptions,
+  clearSessionCookies,
+  setSessionCookies,
 } from "@/lib/server/auth";
 import { accessToken, rotateRefresh } from "@/lib/server/tokens";
 
@@ -19,15 +20,12 @@ export async function POST(req: Request) {
   if (!r.ok) {
     const res = NextResponse.json({ error: "unauthorized" }, { status: 401 });
     if (r.clearCookie) {
-      res.cookies.set(REFRESH_COOKIE, "", {
-        ...refreshCookieOptions(true),
-        maxAge: 0,
-      });
+      clearSessionCookies(res);
     }
     return res;
   }
 
   const res = NextResponse.json({ access: accessToken(r.user) });
-  res.cookies.set(REFRESH_COOKIE, r.refresh, refreshCookieOptions(true));
+  setSessionCookies(res, r.refresh, true);
   return res;
 }

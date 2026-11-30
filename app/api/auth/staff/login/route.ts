@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { audit } from "@/lib/server/audit";
 import {
   clientIp,
-  REFRESH_COOKIE,
-  refreshCookieOptions,
+  setSessionCookies,
   staffLogin,
   startSession,
 } from "@/lib/server/auth";
@@ -41,6 +40,6 @@ export async function POST(req: Request) {
   await audit("staff_login", u.id, ip);
   const session = await startSession({ id: u.id, role: u.role });
   const res = NextResponse.json({ access: session.access, role: u.role });
-  res.cookies.set(REFRESH_COOKIE, session.refresh, refreshCookieOptions(true));
+  setSessionCookies(res, session.refresh, true);
   return res;
 }

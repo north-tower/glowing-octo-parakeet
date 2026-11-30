@@ -7,6 +7,8 @@ import { dec as decryptTotpSecret } from "./secrets";
 import { accessToken, newRefresh, type SessionUser } from "./tokens";
 
 export const REFRESH_COOKIE = "rt";
+/** Readable flag so the client can skip guest `/api/auth/refresh` on full reload. */
+export const SESSION_HINT_COOKIE = "nh_rt";
 
 const refreshCookieBase = {
   httpOnly: true,
@@ -15,10 +17,44 @@ const refreshCookieBase = {
   path: "/api/auth",
 } as const;
 
+const sessionHintCookieBase = {
+  httpOnly: false,
+  secure: config.env === "production",
+  sameSite: "strict" as const,
+  path: "/",
+} as const;
+
 /** Persistent refresh when `remember` is true; session cookie when false. */
 export function refreshCookieOptions(remember = true) {
   if (!remember) return { ...refreshCookieBase };
   return { ...refreshCookieBase, maxAge: config.refreshDays * 86_400 };
+}
+
+export function sessionHintCookieOptions(remember = true) {
+  if (!remember) return { ...sessionHintCookieBase };
+  return { ...sessionHintCookieBase, maxAge: config.refreshDays * 86_400 };
+}
+
+export function setSessionCookies(
+  res: { cookies: { set: (name: string, value: string, opts: object) => void } },
+  refreshToken: string,
+  remember = true,
+): void {
+  res.cookies.set(REFRESH_COOKIE, refreshToken, refreshCookieOptions(remember));
+  res.cookies.set(SESSION_HINT_COOKIE, "1", sessionHintCookieOptions(remember));
+}
+
+export function clearSessionCookies(res: {
+  cookies: { set: (name: string, value: string, opts: object) => void };
+}): void {
+  res.cookies.set(REFRESH_COOKIE, "", {
+    ...refreshCookieOptions(true),
+    maxAge: 0,
+  });
+  res.cookies.set(SESSION_HINT_COOKIE, "", {
+    ...sessionHintCookieOptions(true),
+    maxAge: 0,
+  });
 }
 
 let dummyHash: string | undefined;
