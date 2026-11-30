@@ -15,17 +15,28 @@ import {
   toProductCardItem,
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
+import type { RelatedListings } from "@/lib/nakuru/related-listings";
+import {
+  SimilarListings,
+  similarCategoryTitle,
+} from "@/components/app/product/SimilarListings";
+import { homeCopy } from "@/lib/nakuru/home-i18n";
 
 type Props = {
   productId: string;
   initialListing?: ApiListing | null;
+  related?: RelatedListings;
 };
 
 const LANG = "en" as const;
 
-export function ProductDetailShell({ productId, initialListing }: Props) {
+export function ProductDetailShell({
+  productId,
+  initialListing,
+  related,
+}: Props) {
   const chrome = initialListing
-    ? chromeFromListing(initialListing)
+    ? chromeFromListing(initialListing, related)
     : null;
 
   return (
@@ -39,13 +50,14 @@ export function ProductDetailShell({ productId, initialListing }: Props) {
           seller={chrome?.seller}
           facts={chrome?.facts}
           description={chrome?.description}
+          related={chrome?.related}
         />
       </main>
     </div>
   );
 }
 
-function chromeFromListing(row: ApiListing) {
+function chromeFromListing(row: ApiListing, related?: RelatedListings) {
   const detail = toProductDetail(
     toProductCardItem(row),
     LANG,
@@ -90,5 +102,31 @@ function chromeFromListing(row: ApiListing) {
     ),
     facts: <KeyFacts lang={LANG} facts={listingKeyFacts(detail, LANG)} />,
     description: <Description lang={LANG} raw={detail.desc} />,
+    related: relatedRails(detail, related),
   };
+}
+
+function relatedRails(
+  detail: ReturnType<typeof toProductDetail>,
+  related?: RelatedListings,
+) {
+  const fromSeller = (related?.fromSeller ?? []).map(toProductCardItem);
+  const sellerIds = new Set(fromSeller.map((x) => String(x.id)));
+  const similarOnly = (related?.similar ?? [])
+    .map(toProductCardItem)
+    .filter((x) => !sellerIds.has(String(x.id)));
+  return (
+    <>
+      <SimilarListings
+        lang={LANG}
+        title={homeCopy("productMoreFromSeller", LANG)}
+        items={fromSeller}
+      />
+      <SimilarListings
+        lang={LANG}
+        title={similarCategoryTitle(detail, LANG)}
+        items={similarOnly}
+      />
+    </>
+  );
 }

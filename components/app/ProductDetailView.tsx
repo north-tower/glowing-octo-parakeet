@@ -16,7 +16,6 @@ import {
   CommentsSkeleton,
   ProductDetailSkeleton,
 } from "@/components/app/loading/LoadingUi";
-import { itemById, ITEMS } from "@/lib/nakuru/data/items";
 import { MAX_CART_QTY } from "@/lib/nakuru/data/constants";
 import { apiFetch } from "@/lib/nakuru/api";
 import { syncLiveListings, isLiveCatalogEnabled } from "@/lib/nakuru/catalog-live";
@@ -28,15 +27,10 @@ import {
   toProductCardItem,
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
-import { relatedListingsPath } from "@/lib/nakuru/related-listings";
-import { shouldFetchVendorRelated } from "@/lib/nakuru/vendor-related";
 import {
   categoryTint,
   listingDisplayPrice,
-  similarByCategory,
-  similarByVendor,
   toProductDetail,
-  type ProductDetail,
 } from "@/lib/nakuru/listing-detail";
 import { listingLayoutOf } from "@/lib/nakuru/listing-layout";
 import { listingModeOf } from "@/lib/nakuru/listing-mode";
@@ -49,10 +43,6 @@ import { ListingGallery } from "@/components/app/product/ListingGallery";
 import { ListingQuickActions } from "@/components/app/product/ListingQuickActions";
 import { ListingTypeSections } from "@/components/app/product/ListingTypeSections";
 import { StickyActionBar } from "@/components/app/product/StickyActionBar";
-import {
-  SimilarListings,
-  similarCategoryTitle,
-} from "@/components/app/product/SimilarListings";
 import { useSavedListing } from "@/components/app/product/useSavedListing";
 import { isOutsideArea } from "@/lib/nakuru/area";
 import { toTelHref, toWhatsAppHref } from "@/lib/nakuru/whatsapp";
@@ -82,6 +72,7 @@ type Props = {
   seller?: ReactNode;
   facts?: ReactNode;
   description?: ReactNode;
+  related?: ReactNode;
 };
 
 export function ProductDetailView({
@@ -92,6 +83,7 @@ export function ProductDetailView({
   seller,
   facts,
   description,
+  related,
 }: Props) {
   const router = useRouter();
   const { lang } = usePwaInstall();
@@ -103,15 +95,12 @@ export function ProductDetailView({
   const [rawListing, setRawListing] = useState<Listing | null | undefined>(
     () => {
       if (initialListing) return toProductCardItem(initialListing);
-      if (!live) return itemById(productId) ?? null;
       return undefined;
     },
   );
   const [apiMeta, setApiMeta] = useState<
     ReturnType<typeof apiMetaFromRow> | null
   >(() => (initialListing ? apiMetaFromRow(initialListing) : null));
-  const [fromSeller, setFromSeller] = useState<Listing[]>([]);
-  const [similar, setSimilar] = useState<Listing[]>([]);
   const [addedPulse, setAddedPulse] = useState(false);
   const [goCart, setGoCart] = useState(false);
   const [localQty, setLocalQty] = useState(1);
@@ -127,10 +116,7 @@ export function ProductDetailView({
     }
 
     if (!live) {
-      const found = itemById(productId);
-      setRawListing(found ?? null);
-      setApiMeta(null);
-      if (found) syncLiveListings([found]);
+      setRawListing(null);
       return;
     }
 
@@ -144,50 +130,10 @@ export function ProductDetailView({
       setRawListing(item);
       setApiMeta(apiMetaFromRow(row));
     } catch {
-      const cached = itemById(productId);
-      setRawListing(cached ?? null);
+      setRawListing(null);
       setApiMeta(null);
     }
   }, [initialListing, live, productId]);
-
-  const loadRelated = useCallback(async (detail: ProductDetail) => {
-    if (!live) {
-      setFromSeller(similarByVendor(ITEMS, detail));
-      setSimilar(similarByCategory(ITEMS, detail));
-      return;
-    }
-    try {
-      const excludeId = String(detail.id);
-      const vendorPromise = shouldFetchVendorRelated(detail.vendorId)
-        ? apiFetch<ApiListing[]>(
-            relatedListingsPath({
-              vendorId: detail.vendorId,
-              excludeId,
-            }),
-            { skipAuthRetry: true, credentials: "omit" },
-          )
-        : Promise.resolve([] as ApiListing[]);
-      const similarPromise = apiFetch<ApiListing[]>(
-        relatedListingsPath({
-          category: detail.c,
-          excludeId,
-        }),
-        { skipAuthRetry: true, credentials: "omit" },
-      );
-      const [vendorRows, similarRows] = await Promise.all([
-        vendorPromise,
-        similarPromise,
-      ]);
-      const vendorItems = vendorRows.map(toProductCardItem);
-      const similarItems = similarRows.map(toProductCardItem);
-      syncLiveListings([...vendorItems, ...similarItems]);
-      setFromSeller(vendorItems.slice(0, 6));
-      setSimilar(similarByCategory(similarItems, detail));
-    } catch {
-      setFromSeller([]);
-      setSimilar([]);
-    }
-  }, [live]);
 
   useEffect(() => {
     void load();
@@ -197,10 +143,6 @@ export function ProductDetailView({
     if (!rawListing) return null;
     return toProductDetail(rawListing, lang, apiMeta ?? undefined);
   }, [rawListing, lang, apiMeta]);
-
-  useEffect(() => {
-    if (detail) void loadRelated(detail);
-  }, [detail, loadRelated]);
 
   useEffect(() => {
     if (detail) {
@@ -360,10 +302,6 @@ export function ProductDetailView({
       : homeCopy("productRequestQuote", lang);
   }
 
-  const similarOnly = similar.filter(
-    (x) => !fromSeller.some((s) => String(s.id) === String(x.id)),
-  );
-
   const openMessage = () => {
     messageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -431,20 +369,7 @@ export function ProductDetailView({
             messageRef={messageRef}
           />
 
-          <SimilarListings
-            lang={lang}
-            title={homeCopy("productMoreFromSeller", lang)}
-            items={fromSeller}
-            onAct={onAct}
-            serviceInquiryEnabled={serviceInquiryEnabled}
-          />
-          <SimilarListings
-            lang={lang}
-            title={similarCategoryTitle(detail, lang)}
-            items={similarOnly}
-            onAct={onAct}
-            serviceInquiryEnabled={serviceInquiryEnabled}
-          />
+          {related}
         </div>
 
         <StickyActionBar

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import "./globals.css";
 import "./nakuru/styles.css";
 import { bodyClassForPath } from "@/lib/nakuru/body-class";
@@ -85,12 +84,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const pathname = (await headers()).get("x-pathname");
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-KE" data-theme="light" className={nakuruFontClassName}>
-      {/* Path-based shell class so /app SSR matches the inline body-class script. */}
-      <body className={bodyClassForPath(pathname)} suppressHydrationWarning>
+      {/* Default landing chrome; /app, /auth, and /staff flip to `app` in nested layouts. */}
+      <body className={bodyClassForPath(null)} suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd()) }}
