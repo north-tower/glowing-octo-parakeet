@@ -208,21 +208,21 @@ export function CategoryPanel({
               {ks.map((k) => {
                 const t = TOPC[k]!;
                 const visual = presentationForTopcIndex(k);
-                return (
-                  <CategoryTile
-                    key={k}
-                    icon={t[0]}
-                    tint={t[4]}
-                    imageSrc={visual.image ?? undefined}
-                    label={
-                      t[3]
-                        ? homeTopCategoryLabel(t[3], lang)
-                        : t[1]
-                    }
-                    onActivate={() =>
-                      dispatch({ type: "SELECT_TOPC", index: k })
-                    }
-                  />
+                const label = t[3]
+                  ? homeTopCategoryLabel(t[3], lang)
+                  : t[1];
+                const onActivate = () =>
+                  dispatch({ type: "SELECT_TOPC", index: k });
+                const shared = {
+                  icon: t[0],
+                  tint: t[4],
+                  label,
+                  onActivate,
+                };
+                return visual.image ? (
+                  <CategoryTile key={k} {...shared} imageSrc={visual.image} />
+                ) : (
+                  <CategoryTile key={k} {...shared} />
                 );
               })}
               {sparse ? (
