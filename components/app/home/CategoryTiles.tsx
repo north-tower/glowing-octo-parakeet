@@ -82,10 +82,10 @@ export function CategoryTiles({ lang, onCategory, onSeeAll }: Props) {
                 tint={visual.tint}
                 image={visual.image}
                 label={row.label}
+                presentationSlug={row.slug}
+                variant="compact"
                 onActivate={() => onCategory(row.slug)}
-              >
-                <visual.icon size={22} strokeWidth={1.75} />
-              </BrowseStyleTileButton>
+              />
             </div>
           );
         })}

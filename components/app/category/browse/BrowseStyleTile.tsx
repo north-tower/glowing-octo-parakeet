@@ -10,16 +10,24 @@ import {
 } from "@/components/app/category/browse/categories";
 import { presentationForSlug } from "@/lib/nakuru/category-presentation";
 
+export type BrowseTileVariant = "card" | "compact";
+
 type VisualProps = {
   label: string;
   tint: CategoryTint;
   image?: string | null;
   count?: string;
   selected?: boolean;
+  variant?: BrowseTileVariant;
   /** Resolved inside this client module so RSC never receives a Lucide constructor. */
   presentationSlug?: string;
   children?: ReactNode;
 };
+
+function tileClassName(selected: boolean | undefined, variant: BrowseTileVariant) {
+  const base = variant === "compact" ? "browse-tile browse-tile--compact" : "browse-tile";
+  return selected ? `${base} browse-tile--selected` : base;
+}
 
 function TileIcon({
   presentationSlug,
@@ -55,9 +63,9 @@ function TileBody({
           <Image
             src={image}
             alt=""
-            width={56}
-            height={56}
-            sizes="56px"
+            width={80}
+            height={80}
+            sizes="64px"
             className="browse-tile__photo"
             draggable={false}
           />
@@ -88,6 +96,7 @@ export function BrowseStyleTileLink({
   image,
   count,
   selected = false,
+  variant = "card",
   ariaLabel,
   presentationSlug,
   children,
@@ -97,7 +106,7 @@ export function BrowseStyleTileLink({
       href={href}
       aria-label={ariaLabel ?? label}
       aria-current={selected ? "page" : undefined}
-      className={selected ? "browse-tile browse-tile--selected" : "browse-tile"}
+      className={tileClassName(selected, variant)}
     >
       <TileBody
         label={label}
@@ -117,6 +126,7 @@ export function BrowseStyleTileButton({
   tint,
   image,
   count,
+  variant = "card",
   onActivate,
   ariaLabel,
   presentationSlug,
@@ -125,7 +135,7 @@ export function BrowseStyleTileButton({
   return (
     <button
       type="button"
-      className="browse-tile"
+      className={tileClassName(undefined, variant)}
       aria-label={ariaLabel ?? label}
       onClick={onActivate}
     >

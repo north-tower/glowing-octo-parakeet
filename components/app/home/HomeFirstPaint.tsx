@@ -205,6 +205,7 @@ export function HomeFirstPaint({ data }: { data: HomeBootstrap }) {
                         image={visual.image}
                         label={row.label}
                         presentationSlug={row.slug}
+                        variant="compact"
                       />
                     </div>
                   );
