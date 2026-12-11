@@ -11,7 +11,6 @@ import { SlideArtDelivery } from "@/components/app/HomeSlideArt";
 import { CAT_POPULAR, TOPC } from "@/lib/nakuru/data/constants";
 import { BrowseByTypeSection } from "@/components/app/category/browse/BrowseByTypeSection";
 import { BrowseStyleTileButton } from "@/components/app/category/browse/BrowseStyleTile";
-import { popularLucideForCommunity } from "@/components/app/category/browse/popular-lucide";
 import { presentationForTopcIndex } from "@/lib/nakuru/category-topc-presentation";
 import { iconForCategorySlug } from "@/lib/nakuru/category-root-visual";
 import type { DirectoryCategory } from "@/lib/nakuru/data/category-directory";
@@ -99,7 +98,6 @@ export function CategoryPanel({
   const { state, dispatch } = useNakuruApp();
   const router = useRouter();
   const { rows: categoryRows } = useCategories();
-  const communityFeatured = categoryRows.filter((r) => r.kind === "community");
   const s = state.side;
   const roots = useMemo(
   () => categoryRows.filter((r) => r.depth === 0),
@@ -150,26 +148,6 @@ export function CategoryPanel({
               );
             })}
           </div>
-          {communityFeatured.length ? (
-            <div className="cat-popular-track" style={{ marginTop: 8 }}>
-              {communityFeatured.map((row) => {
-                const visual = popularLucideForCommunity();
-                return (
-                  <div key={row.slug} className="cat-popular-item">
-                    <BrowseStyleTileButton
-                      tint={visual.tint}
-                      label={row.label}
-                      onActivate={() =>
-                        dispatch({ type: "SET_CAT", cat: row.slug })
-                      }
-                    >
-                      <visual.icon size={22} strokeWidth={1.75} />
-                    </BrowseStyleTileButton>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
           <BrowseByTypeSection lang={lang} />
         </>
       ) : isBrowseGroup ? (

@@ -32,15 +32,6 @@ export const POPULAR_LUCIDE_BY_TOPC_INDEX: Record<number, PopularLucideDef> = {
   14: { icon: SprayCan, tint: "cyan" },
 };
 
-const COMMUNITY_FALLBACK: PopularLucideDef = {
-  icon: Shirt,
-  tint: "rose",
-};
-
 export function popularLucideForTopcIndex(index: number): PopularLucideDef {
   return POPULAR_LUCIDE_BY_TOPC_INDEX[index] ?? { icon: Shirt, tint: "teal" };
-}
-
-export function popularLucideForCommunity(): PopularLucideDef {
-  return COMMUNITY_FALLBACK;
 }
