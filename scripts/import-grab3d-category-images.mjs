@@ -65,12 +65,18 @@ const pad = 28;
 function tileBackground() {
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
-      <rect width="${size}" height="${size}" rx="${corner}" fill="#ffffff"/>
+      <rect width="${size}" height="${size}" rx="${corner}" fill="#eef3f8"/>
     </svg>`,
   );
 }
 
+const SKIP_SLUGS = new Set(["vehicles"]);
+
 for (const slug of Object.keys(SLUG_TO_ICON)) {
+  if (SKIP_SLUGS.has(slug)) {
+    console.log(`skip ${slug} (custom art)`);
+    continue;
+  }
   const iconFile = SLUG_TO_ICON[slug];
   if (!iconFile) {
     console.warn(`No icon mapping for ${slug}`);

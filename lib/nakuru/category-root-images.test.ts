@@ -5,9 +5,9 @@ import {
 } from "./category-root-images";
 
 describe("imageForCategorySlug", () => {
-  it("maps official roots to /categories/{slug}.png", () => {
+  it("maps official roots to /categories/{slug}.webp", () => {
     for (const slug of CATEGORY_ROOT_IMAGE_SLUGS) {
-      expect(imageForCategorySlug(slug)).toBe(`/categories/${slug}.png`);
+      expect(imageForCategorySlug(slug)).toBe(`/categories/${slug}.webp`);
     }
   });
 

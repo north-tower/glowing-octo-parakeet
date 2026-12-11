@@ -16,7 +16,8 @@
     "categories:fetch-grab3d": "node scripts/fetch-grab3d-pack.mjs",
     "categories:import-grab3d": "node scripts/import-grab3d-category-images.mjs",
     "categories:images": "node scripts/fetch-grab3d-pack.mjs && node scripts/import-grab3d-category-images.mjs",
-    "categories:images:svg": "node scripts/build-category-images.mjs"
+    "categories:images:svg": "node scripts/build-category-images.mjs",
+    "categories:import-jiji-vehicles": "node scripts/import-jiji-vehicles.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

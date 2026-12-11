@@ -147,7 +147,14 @@ function svgFor(slug) {
 </svg>`;
 }
 
+/** Kept in sync via `scripts/import-jiji-vehicles.mjs` */
+const SKIP_SLUGS = new Set(["vehicles"]);
+
 for (const slug of SLUGS) {
+  if (SKIP_SLUGS.has(slug)) {
+    console.log(`skip ${slug} (custom art)`);
+    continue;
+  }
   const svg = svgFor(slug);
   const raster = sharp(Buffer.from(svg)).resize(256, 256);
   const [png, webp] = await Promise.all([

@@ -432,6 +432,7 @@ export type HomeCopyKey =
   | "askChipRent"
   | "askChipVerified"
   | "allCategoriesTile"
+  | "postAdTile"
   | "footerAbout"
   | "footerHow"
   | "footerVerified"
@@ -1344,6 +1345,7 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
   askChipRent: { en: "Houses to rent", sw: "Nyumba kukodisha" },
   askChipVerified: { en: "Verified shops", sw: "Maduka yaliyothibitishwa" },
   allCategoriesTile: { en: "More", sw: "Zaidi" },
+  postAdTile: { en: "Post ad", sw: "Weka tangazo" },
   footerAbout: { en: "About", sw: "Kuhusu" },
   footerHow: { en: "How it works", sw: "Jinsi inavyofanya" },
   footerVerified: { en: "Verified sellers", sw: "Wauzaji waliothibitishwa" },

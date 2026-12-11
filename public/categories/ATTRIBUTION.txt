@@ -1,2 +1,6 @@
 Category tile images include CC0 1.0 icons from Grab3D E-Commerce pack.
 Source: https://grab3d.com/3d-icons/e-commerce/
+
+vehicles.webp / vehicles.png — vehicles render from Jiji (user-provided asset URL).
+Source: https://assets.jijistatic.com/art/attributes/categories/vehicles-x3.png
+Re-import: npm run categories:import-jiji-vehicles

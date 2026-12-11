@@ -19,6 +19,7 @@ type VisualProps = {
   count?: string;
   selected?: boolean;
   variant?: BrowseTileVariant;
+  imagePriority?: boolean;
   /** Resolved inside this client module so RSC never receives a Lucide constructor. */
   presentationSlug?: string;
   children?: ReactNode;
@@ -49,6 +50,7 @@ function TileBody({
   tint,
   image,
   count,
+  imagePriority = false,
   presentationSlug,
   children,
 }: Omit<VisualProps, "selected">) {
@@ -67,6 +69,7 @@ function TileBody({
             height={80}
             sizes="64px"
             className="browse-tile__photo"
+            priority={imagePriority}
             draggable={false}
           />
         ) : (
@@ -98,6 +101,7 @@ export function BrowseStyleTileLink({
   selected = false,
   variant = "card",
   ariaLabel,
+  imagePriority,
   presentationSlug,
   children,
 }: LinkProps) {
@@ -113,6 +117,7 @@ export function BrowseStyleTileLink({
         tint={tint}
         image={image}
         count={count}
+        imagePriority={imagePriority}
         presentationSlug={presentationSlug}
       >
         {children}
@@ -127,6 +132,7 @@ export function BrowseStyleTileButton({
   image,
   count,
   variant = "card",
+  imagePriority,
   onActivate,
   ariaLabel,
   presentationSlug,
@@ -144,6 +150,7 @@ export function BrowseStyleTileButton({
         tint={tint}
         image={image}
         count={count}
+        imagePriority={imagePriority}
         presentationSlug={presentationSlug}
       >
         {children}

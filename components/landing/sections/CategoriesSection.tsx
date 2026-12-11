@@ -2,16 +2,19 @@
 
 import { Bi } from "@/components/landing/Bi";
 import { BrowseStyleTileLink } from "@/components/app/category/browse/BrowseStyleTile";
+import { HomeCategoryGridLinks } from "@/components/app/home/HomeCategoryGridLinks";
 import { groupOfficialRoots } from "@/lib/nakuru/category-hub-groups";
 import { presentationForSlug } from "@/lib/nakuru/category-presentation";
 import { OFFICIAL_DIRECTORY_FALLBACK } from "@/lib/nakuru/data/category-directory";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
+import { officialCategoryRoots } from "@/lib/nakuru/official-category-roots";
 
-const GROUPS = groupOfficialRoots(
-  OFFICIAL_DIRECTORY_FALLBACK.filter(
-    (r) => r.visible && r.depth === 0 && r.kind === "official",
-  ),
+const OFFICIAL_ROOTS = OFFICIAL_DIRECTORY_FALLBACK.filter(
+  (r) => r.visible && r.depth === 0 && r.kind === "official",
 );
+
+const GROUPS = groupOfficialRoots(OFFICIAL_ROOTS);
+const ALL_ROOTS = officialCategoryRoots(OFFICIAL_ROOTS);
 
 export function CategoriesSection() {
   return (
@@ -30,6 +33,12 @@ export function CategoriesSection() {
         >
           Whatever you are looking for, start here.
         </p>
+        <section
+          className="cat-tiles cat-tiles--jiji landing-jiji-cats"
+          aria-label={homeCopy("browseCategories", "en")}
+        >
+          <HomeCategoryGridLinks lang="en" roots={ALL_ROOTS} />
+        </section>
         <div className="browse-by-type">
           {GROUPS.map(({ group, items }) => (
             <section key={group.id} className="browse-group">

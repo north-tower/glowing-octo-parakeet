@@ -2,15 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { BrandLogoMark } from "@/components/app/BrandLogoMark";
-import { BrowseStyleTileLink } from "@/components/app/category/browse/BrowseStyleTile";
+import { HomeCategoryGridLinks } from "@/components/app/home/HomeCategoryGridLinks";
+import { officialCategoryRoots } from "@/lib/nakuru/official-category-roots";
 import { ListingCard } from "@/components/app/listing/ListingCard";
 import { IconMapPin, IconSearch } from "@/components/app/icons/LineIcons";
-import { presentationForSlug } from "@/lib/nakuru/category-presentation";
 import { BRAND_NAME } from "@/lib/nakuru/brand";
 import { DEFAULT_AREA } from "@/lib/nakuru/data/zones";
 import type { HomeBootstrap } from "@/lib/nakuru/home-bootstrap";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
-import { homeFiltersHref } from "@/lib/nakuru/home-filters";
 import { heroSlides } from "@/components/app/home/hero/heroSlides";
 import { isOptimizablePhotoUrl } from "@/lib/nakuru/listing-image";
 import { listingToCardProps } from "@/lib/nakuru/listing-card-props";
@@ -122,10 +121,16 @@ export function HomeFirstPaint({ data }: { data: HomeBootstrap }) {
     "{zone}",
     DEFAULT_AREA,
   );
-  const roots = data.categories
-    .filter((r) => (r.depth ?? 0) === 0 && r.kind === "official")
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .slice(0, 10);
+  const roots = officialCategoryRoots(
+    data.categories.map((r) => ({
+      visible: true,
+      depth: r.depth ?? 0,
+      kind: r.kind ?? "official",
+      sortOrder: r.sortOrder,
+      slug: r.slug,
+      label: r.label,
+    })),
+  );
 
   return (
     <div className="app-shell">
@@ -179,45 +184,11 @@ export function HomeFirstPaint({ data }: { data: HomeBootstrap }) {
             <FirstHero data={data} />
           </div>
           {roots.length ? (
-            <section className="cat-tiles">
-              <div className="home-section-hd">
-                <div className="home-section-hd-copy">
-                  <h2 className="home-section-title home-section-title--listing">
-                    {homeCopy("browseCategories", LANG)}
-                  </h2>
-                </div>
-                <Link
-                  href="/app?tab=cat"
-                  className="home-see-all inline-flex items-center gap-1"
-                >
-                  {homeCopy("seeAll", LANG)}
-                  <ArrowRight size={16} aria-hidden />
-                </Link>
-              </div>
-              <div className="cat-tiles-scroll" role="list">
-                {roots.map((row) => {
-                  const visual = presentationForSlug(row.slug);
-                  return (
-                    <div key={row.slug} className="cat-tiles-item" role="listitem">
-                      <BrowseStyleTileLink
-                        href={homeFiltersHref({ cat: row.slug })}
-                        tint={visual.tint}
-                        image={visual.image}
-                        label={row.label}
-                        presentationSlug={row.slug}
-                        variant="compact"
-                      />
-                    </div>
-                  );
-                })}
-                <div className="cat-tiles-item" role="listitem">
-                  <BrowseStyleTileLink
-                    href="/app?tab=cat"
-                    tint="stone"
-                    label={homeCopy("allCategoriesTile", LANG)}
-                  />
-                </div>
-              </div>
+            <section
+              className="cat-tiles cat-tiles--jiji"
+              aria-label={homeCopy("browseCategories", LANG)}
+            >
+              <HomeCategoryGridLinks lang={LANG} roots={roots} />
             </section>
           ) : null}
           {fresh.length ? (
