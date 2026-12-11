@@ -11,6 +11,12 @@ describe("presentationForTopcIndex", () => {
     }
   });
 
+  it("uses electricians art for the popular electricians shortcut", () => {
+    expect(presentationForTopcIndex(13).image).toBe(
+      "/categories/topc-electricians.webp",
+    );
+  });
+
   it("falls back to lucide when no root mapping exists", () => {
     const p = presentationForTopcIndex(4);
     expect(p.image).toBeNull();

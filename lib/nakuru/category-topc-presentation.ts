@@ -19,9 +19,18 @@ const ROOT_SLUG_BY_TOPC_INDEX: Partial<Record<number, string>> = {
   16: "stays",
 };
 
+/** Featured shortcuts with dedicated art (not the root category tile). */
+const TOPC_IMAGE_BY_INDEX: Partial<Record<number, string>> = {
+  13: "/categories/topc-electricians.webp",
+};
+
 export function presentationForTopcIndex(index: number): CategoryPresentation {
   const rootSlug = ROOT_SLUG_BY_TOPC_INDEX[index];
-  if (rootSlug) return presentationForSlug(rootSlug);
+  if (rootSlug) {
+    const base = presentationForSlug(rootSlug);
+    const art = TOPC_IMAGE_BY_INDEX[index];
+    return art ? { ...base, image: art } : base;
+  }
   const lucide = popularLucideForTopcIndex(index);
   return { icon: lucide.icon, tint: lucide.tint, image: null };
 }

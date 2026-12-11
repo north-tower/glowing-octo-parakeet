@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { JIJI_OFFICIAL_SLUGS } from "./jiji-category-sources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "public", "categories");
@@ -147,16 +148,7 @@ function svgFor(slug) {
 </svg>`;
 }
 
-/** Kept in sync via `scripts/import-jiji-categories.mjs` */
-const SKIP_SLUGS = new Set([
-  "vehicles",
-  "real-estate",
-  "mobile-phones-tablets",
-  "electronics",
-  "home-garden",
-  "fashion-and-beauty",
-  "agriculture-and-foodstuff",
-]);
+const SKIP_SLUGS = new Set(JIJI_OFFICIAL_SLUGS);
 
 for (const slug of SLUGS) {
   if (SKIP_SLUGS.has(slug)) {

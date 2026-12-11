@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { JIJI_OFFICIAL_SLUGS } from "./jiji-category-sources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const packRoot = join(root, ".cache", "grab3d", "3d-icons-e-commerce-lite");
@@ -70,15 +71,7 @@ function tileBackground() {
   );
 }
 
-const SKIP_SLUGS = new Set([
-  "vehicles",
-  "real-estate",
-  "mobile-phones-tablets",
-  "electronics",
-  "home-garden",
-  "fashion-and-beauty",
-  "agriculture-and-foodstuff",
-]);
+const SKIP_SLUGS = new Set(JIJI_OFFICIAL_SLUGS);
 
 for (const slug of Object.keys(SLUG_TO_ICON)) {
   if (SKIP_SLUGS.has(slug)) {
