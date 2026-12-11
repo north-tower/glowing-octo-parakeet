@@ -45,6 +45,15 @@ function TileIcon({
   return <Icon size={22} strokeWidth={1.75} />;
 }
 
+function tileImageSrc(
+  image: string | null | undefined,
+  presentationSlug?: string,
+): string | null {
+  if (image) return image;
+  if (!presentationSlug) return null;
+  return presentationForSlug(presentationSlug).image;
+}
+
 function TileBody({
   label,
   tint,
@@ -55,21 +64,23 @@ function TileBody({
   children,
 }: Omit<VisualProps, "selected">) {
   const tintMod = CATEGORY_TINT_CLASSES[tint];
+  const photoSrc = tileImageSrc(image, presentationSlug);
   return (
     <>
       <span
-        className={`browse-tile__icon browse-tile__icon--${tintMod}${image ? " browse-tile__icon--photo" : ""}`}
+        className={`browse-tile__icon browse-tile__icon--${tintMod}${photoSrc ? " browse-tile__icon--photo" : ""}`}
         aria-hidden
       >
-        {image ? (
+        {photoSrc ? (
           <Image
-            src={image}
+            src={photoSrc}
             alt=""
             width={80}
             height={80}
             sizes="64px"
             className="browse-tile__photo"
             priority={imagePriority}
+            unoptimized
             draggable={false}
           />
         ) : (

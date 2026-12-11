@@ -327,7 +327,7 @@ body.app .ct--sand .ct-icon{background:color-mix(in srgb,var(--gold) 18%,var(--c
 body.app .ct--pink .ct-icon{background:color-mix(in srgb,var(--fl) 16%,var(--card));color:color-mix(in srgb,var(--fl) 72%,var(--ink))}
 body.app .ct--image .ct-icon{color:inherit}
 body.app .ct-icon--img{padding:6px;overflow:hidden;border:0;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05)}
-body.app .ct-img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:0;display:block;filter:drop-shadow(0 3px 6px rgba(15,23,42,.12))}
+body.app .ct-img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;display:block;filter:none}
 body.app .ct-label{font-size:13px;font-weight:550;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
 body.app .pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0;display:flex;flex-direction:column;gap:0;height:100%;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.06);overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
@@ -724,8 +724,8 @@ body.app .browse-empty{margin:20px 0 0;text-align:center;font-size:13px;color:va
 body.app .cat-popular-item :is(a,button).browse-tile{min-height:108px;width:100%}
 :is(body.app, body.landing) .browse-tile__icon{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px}
 :is(body.app, body.landing) .browse-tile__icon svg{display:block}
-:is(body.app, body.landing) .browse-tile__icon--photo{padding:6px;overflow:hidden;background:#eef3f8!important;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05)}
-:is(body.app, body.landing) .browse-tile__photo{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:0;display:block;filter:drop-shadow(0 3px 6px rgba(15,23,42,.12))}
+:is(body.app, body.landing) .browse-tile__icon--photo{padding:0;overflow:hidden;background:transparent!important;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05)}
+:is(body.app, body.landing) .browse-tile__photo{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;display:block;filter:none}
 :is(body.app, body.landing) :is(a,button).browse-tile--compact{min-height:0;padding:8px 4px 6px;border:0;box-shadow:none;background:transparent;gap:6px;border-radius:12px}
 :is(body.app, body.landing) :is(a,button).browse-tile--compact:hover{transform:none;border-color:transparent;box-shadow:none;background:color-mix(in srgb,var(--pri) 6%,transparent)}
 :is(body.app, body.landing) :is(a,button).browse-tile--compact:active{transform:scale(.97)}

@@ -147,8 +147,16 @@ function svgFor(slug) {
 </svg>`;
 }
 
-/** Kept in sync via `scripts/import-jiji-vehicles.mjs` */
-const SKIP_SLUGS = new Set(["vehicles"]);
+/** Kept in sync via `scripts/import-jiji-categories.mjs` */
+const SKIP_SLUGS = new Set([
+  "vehicles",
+  "real-estate",
+  "mobile-phones-tablets",
+  "electronics",
+  "home-garden",
+  "fashion-and-beauty",
+  "agriculture-and-foodstuff",
+]);
 
 for (const slug of SLUGS) {
   if (SKIP_SLUGS.has(slug)) {

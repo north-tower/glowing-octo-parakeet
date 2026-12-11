@@ -5,12 +5,15 @@ import {
   CategoryIcon,
   type CategoryIconKey,
 } from "@/lib/nakuru/category-icons";
+import { imageForCategorySlug } from "@/lib/nakuru/category-root-images";
 import type { TopCategoryTint } from "@/lib/nakuru/data/constants";
 
 type BaseProps = {
   tint: TopCategoryTint;
   label: string;
   onActivate: () => void;
+  /** Official root slug → `/categories/{slug}.webp` when no `imageSrc`. */
+  categorySlug?: string;
 };
 
 type Props = BaseProps &
@@ -20,11 +23,13 @@ type Props = BaseProps &
   );
 
 export function CategoryTile(props: Props) {
-  const { tint, label, onActivate, imageSrc, icon } = props;
+  const { tint, label, onActivate, imageSrc, icon, categorySlug } = props;
+  const artSrc =
+    imageSrc ?? (categorySlug ? imageForCategorySlug(categorySlug) : null);
 
   return (
     <div
-      className={`ct ct--${tint}${imageSrc ? " ct--image" : ""}`}
+      className={`ct ct--${tint}${artSrc ? " ct--image" : ""}`}
       role="button"
       tabIndex={0}
       onClick={onActivate}
@@ -36,17 +41,18 @@ export function CategoryTile(props: Props) {
       }}
     >
       <span
-        className={`ct-icon${imageSrc ? " ct-icon--img" : ""}`}
+        className={`ct-icon${artSrc ? " ct-icon--img" : ""}`}
         aria-hidden
       >
-        {imageSrc ? (
+        {artSrc ? (
           <Image
-            src={imageSrc}
+            src={artSrc}
             alt=""
             width={104}
             height={104}
             sizes="52px"
             className="ct-img"
+            unoptimized
             draggable={false}
           />
         ) : (

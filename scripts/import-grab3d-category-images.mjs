@@ -70,7 +70,15 @@ function tileBackground() {
   );
 }
 
-const SKIP_SLUGS = new Set(["vehicles"]);
+const SKIP_SLUGS = new Set([
+  "vehicles",
+  "real-estate",
+  "mobile-phones-tablets",
+  "electronics",
+  "home-garden",
+  "fashion-and-beauty",
+  "agriculture-and-foodstuff",
+]);
 
 for (const slug of Object.keys(SLUG_TO_ICON)) {
   if (SKIP_SLUGS.has(slug)) {
