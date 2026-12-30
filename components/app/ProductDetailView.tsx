@@ -28,7 +28,7 @@ import {
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
 import {
-  categoryTint,
+  listingCategoryLabel,
   listingDisplayPrice,
   toProductDetail,
 } from "@/lib/nakuru/listing-detail";
@@ -37,7 +37,11 @@ import { listingModeOf } from "@/lib/nakuru/listing-mode";
 import type { Listing } from "@/lib/nakuru/types";
 import { useListingAct } from "@/lib/nakuru/use-listing-act";
 import { recordProductOpen } from "@/lib/nakuru/pwa-engage";
-import { usePwaInstall } from "@/components/app/pwa/InstallProvider";
+import { useLandingLang } from "@/components/landing/LandingLangContext";
+import { ProductBreadcrumbs } from "@/components/app/product/ProductBreadcrumbs";
+import { ProductTopBar } from "@/components/app/product/ProductTopBar";
+import type { BreadcrumbCategory } from "@/lib/nakuru/listing-breadcrumb";
+import { appCategoryHref } from "@/lib/nakuru/app-nav-href";
 import { useNakuruApp } from "@/components/app/AppProvider";
 import { ListingGallery } from "@/components/app/product/ListingGallery";
 import { ListingQuickActions } from "@/components/app/product/ListingQuickActions";
@@ -73,6 +77,7 @@ type Props = {
   facts?: ReactNode;
   description?: ReactNode;
   related?: ReactNode;
+  crumbCategory?: BreadcrumbCategory;
 };
 
 export function ProductDetailView({
@@ -84,9 +89,10 @@ export function ProductDetailView({
   facts,
   description,
   related,
+  crumbCategory,
 }: Props) {
   const router = useRouter();
-  const { lang } = usePwaInstall();
+  const { lang } = useLandingLang();
   const { state, dispatch, toast } = useNakuruApp();
   const { onAct, serviceInquiryEnabled, inquiryModal } = useListingAct();
   const live = isLiveCatalogEnabled();
@@ -106,6 +112,7 @@ export function ProductDetailView({
   const [goCart, setGoCart] = useState(false);
   const [localQty, setLocalQty] = useState(1);
   const messageRef = useRef<HTMLDivElement>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
   const backHref = appHrefForDetailNavTab();
 
   const load = useCallback(async () => {
@@ -261,7 +268,7 @@ export function ProductDetailView({
 
   if (!detail) {
     return (
-      <div className="pd">
+      <div className="hh-wrap pd-state">
         <div className="pd-inner">
           <Link href="/app" className="pd-back-inline">
             <IconChevronLeft size={20} />
@@ -280,7 +287,7 @@ export function ProductDetailView({
             {loadError ? (
               <button
                 type="button"
-                className="btn o full"
+                className="hh-btn hh-btn-dark full"
                 style={{ marginTop: 12 }}
                 onClick={() => {
                   setRawListing(undefined);
@@ -291,7 +298,7 @@ export function ProductDetailView({
                 {homeCopy("productRetry", lang)}
               </button>
             ) : (
-              <Link href="/app" className="btn o full" style={{ marginTop: 12 }}>
+              <Link href="/app" className="hh-btn hh-btn-dark full" style={{ marginTop: 12 }}>
                 {homeCopy("productBrowse", lang)}
               </Link>
             )}
@@ -305,7 +312,12 @@ export function ProductDetailView({
   const mode = listingModeOf(detail);
   const layout = listingLayoutOf(mode);
   const icon = listingIconKey(detail);
-  const tint = categoryTint(detail.c);
+  const categoryLabel = listingCategoryLabel(detail);
+  const breadcrumb = crumbCategory ?? {
+    en: categoryLabel,
+    sw: categoryLabel,
+    href: appCategoryHref({ cat: detail.c }),
+  };
   const serviceHeld =
     live && mode === "services" && !serviceInquiryEnabled;
   const shopBlock = mode === "shop" && isOutsideArea(state.area);
@@ -337,11 +349,27 @@ export function ProductDetailView({
 
   return (
     <>
+      <ProductTopBar
+        lang={lang}
+        title={detail.t}
+        backHref={backHref}
+        saved={saved}
+        onSave={toggleSaved}
+        galleryRef={galleryRef}
+      />
+      <ProductBreadcrumbs
+        lang={lang}
+        title={detail.t}
+        category={breadcrumb}
+        saved={saved}
+        onShare={() => void handleShare()}
+        onSave={toggleSaved}
+      />
       <article className="pd">
         <ListingGallery
+          wrapRef={galleryRef}
           title={detail.t}
           gallery={detail.gallery}
-          tint={tint}
           icon={icon}
           containHero={containHero}
           lang={lang}
@@ -375,6 +403,11 @@ export function ProductDetailView({
               />
             }
           />
+          {shopBlock ? (
+            <p className="pd-zone-hint m" role="status">
+              {homeCopy("productOutsideZone", lang)}
+            </p>
+          ) : null}
           {seller}
         </div>
 
@@ -406,8 +439,6 @@ export function ProductDetailView({
             verified={verified}
             messageRef={messageRef}
           />
-
-          {related}
         </div>
 
         <StickyActionBar
@@ -418,13 +449,9 @@ export function ProductDetailView({
           done={addedPulse}
           onCta={handlePrimary}
         />
-        {shopBlock ? (
-          <p className="pd-zone-hint m" role="status">
-            {homeCopy("productOutsideZone", lang)}
-          </p>
-        ) : null}
         <span className="sr-only">{listingDisplayPrice(detail)}</span>
       </article>
+      {related}
       {inquiryModal}
     </>
   );

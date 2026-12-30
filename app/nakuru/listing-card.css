@@ -313,9 +313,8 @@
     --lc-gap: var(--space-24);
   }
 
-  /* These shells are capped at 720px wide. */
-  .cat-listings-block .lc-grid,
-  .pd-related .lc-rail {
+  /* This shell is capped at 720px wide. */
+  .cat-listings-block .lc-grid {
     --lc-cols: 3;
     --lc-gap: var(--space-16);
   }

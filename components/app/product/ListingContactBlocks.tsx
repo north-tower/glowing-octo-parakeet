@@ -21,12 +21,12 @@ export function ListingWhatsApp({ lang, title, phone }: WhatsAppProps) {
         {homeCopy("waSeller", lang)}
       </h2>
       {href ? (
-        <a className="btn fl full" href={href} target="_blank" rel="noopener noreferrer">
+        <a className="hh-btn hh-btn-dark full" href={href} target="_blank" rel="noopener noreferrer">
           {homeCopy("waSeller", lang)}
         </a>
       ) : (
         <>
-          <button type="button" className="btn fl full" disabled>
+          <button type="button" className="hh-btn hh-btn-dark full" disabled>
             {homeCopy("waSeller", lang)}
           </button>
           <p className="m">{homeCopy("waSellerMissing", lang)}</p>

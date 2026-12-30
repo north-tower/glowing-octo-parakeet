@@ -62,18 +62,23 @@ export function LoadingInline({ label = "Loading…" }: { label?: string }) {
 
 export function ProductDetailSkeleton() {
   return (
-    <div className="pd" aria-busy="true" aria-label="Loading product">
-      <div className="pd-skel pd-skel-hero" />
-      <div className="pd-col-aside">
-        <div className="pd-skel" style={{ height: 28, width: "70%" }} />
-        <div className="pd-skel" style={{ height: 18, width: "40%" }} />
-        <div className="pd-skel" style={{ height: 48, width: "100%" }} />
-        <div className="pd-skel" style={{ height: 44, width: "100%" }} />
+    <div aria-busy="true" aria-label="Loading product">
+      <div className="hh-wrap pd-crumbs-row" aria-hidden>
+        <div className="pd-skel" style={{ height: 16, width: 280 }} />
       </div>
-      <div className="pd-inner pd-col-main">
-        <div className="pd-skel" style={{ height: 14, width: "100%" }} />
-        <div className="pd-skel" style={{ height: 14, width: "88%" }} />
-        <div className="pd-skel" style={{ height: 14, width: "64%" }} />
+      <div className="pd">
+        <div className="pd-skel pd-skel-hero" />
+        <div className="pd-col-aside">
+          <div className="pd-skel" style={{ height: 28, width: "70%" }} />
+          <div className="pd-skel" style={{ height: 18, width: "40%" }} />
+          <div className="pd-skel" style={{ height: 48, width: "100%" }} />
+          <div className="pd-skel" style={{ height: 44, width: "100%" }} />
+        </div>
+        <div className="pd-inner pd-col-main">
+          <div className="pd-skel" style={{ height: 14, width: "100%" }} />
+          <div className="pd-skel" style={{ height: 14, width: "88%" }} />
+          <div className="pd-skel" style={{ height: 14, width: "64%" }} />
+        </div>
       </div>
     </div>
   );
@@ -165,20 +170,6 @@ export function AppShellLoading() {
             <ListingCardSkeleton key={i} />
           ))}
         </ListingGrid>
-      </main>
-    </div>
-  );
-}
-
-export function ProductDetailShellLoading() {
-  return (
-    <div
-      className="app-shell app-shell--detail"
-      aria-busy="true"
-      aria-label="Loading product"
-    >
-      <main id="v" className="pd-main">
-        <ProductDetailSkeleton />
       </main>
     </div>
   );

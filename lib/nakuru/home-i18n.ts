@@ -186,6 +186,11 @@ export type HomeCopyKey =
   | "productWalkInTitle"
   | "productLightboxClose"
   | "productSimilarIn"
+  | "productSave"
+  | "productBreadcrumbAria"
+  | "productTopBarAria"
+  | "productPrevPhoto"
+  | "productNextPhoto"
   | "productSaveAria"
   | "productUnsaveAria"
   | "productPricePerMonth"
@@ -868,6 +873,11 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
   productWalkInTitle: { en: "Walk-in address / hours", sw: "Ofisi na saa" },
   productLightboxClose: { en: "Close photos", sw: "Funga picha" },
   productSimilarIn: { en: "Similar in", sw: "Zinazofanana katika" },
+  productSave: { en: "Save", sw: "Hifadhi" },
+  productBreadcrumbAria: { en: "Breadcrumb", sw: "Njia ya kurasa" },
+  productTopBarAria: { en: "Listing navigation", sw: "Urambazaji wa tangazo" },
+  productPrevPhoto: { en: "Previous photo", sw: "Picha iliyotangulia" },
+  productNextPhoto: { en: "Next photo", sw: "Picha inayofuata" },
   productSaveAria: { en: "Save listing", sw: "Hifadhi tangazo" },
   productUnsaveAria: { en: "Remove from saved", sw: "Ondoa kwenye vilivyohifadhiwa" },
   productPricePerMonth: { en: "/ month", sw: "/ mwezi" },

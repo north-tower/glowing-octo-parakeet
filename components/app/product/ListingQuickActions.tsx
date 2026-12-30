@@ -33,7 +33,7 @@ export function ListingQuickActions({
     <div className="pd-actions">
       <button
         type="button"
-        className={`btn pd-cta-primary${primaryDone ? " pc-add--done" : ""}`}
+        className={`hh-btn hh-btn-dark pd-cta-primary${primaryDone ? " is-done" : ""}`}
         disabled={primaryDisabled}
         title={primaryTitle}
         onClick={onPrimary}
@@ -43,7 +43,7 @@ export function ListingQuickActions({
       {showMessageSecondary ? (
         <button
           type="button"
-          className="btn o pd-cta-secondary"
+          className="hh-btn hh-btn-ghost pd-cta-secondary"
           onClick={onMessage}
         >
           {homeCopy("productMessageSeller", lang)}
@@ -53,13 +53,13 @@ export function ListingQuickActions({
       {callHref || whatsappHref ? (
         <div className="pd-actions-row">
           {callHref ? (
-            <a className="pd-action-chip" href={callHref}>
+            <a className="hh-tool pd-action-chip" href={callHref}>
               {homeCopy("productCall", lang)}
             </a>
           ) : null}
           {whatsappHref ? (
             <a
-              className="pd-action-chip"
+              className="hh-tool pd-action-chip"
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"

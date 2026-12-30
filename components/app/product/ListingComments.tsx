@@ -138,7 +138,7 @@ export function ListingComments({ lang, productId, visible = true }: Props) {
           </p>
           <button
             type="button"
-            className="btn o"
+            className="hh-btn hh-btn-ghost"
             onClick={() => {
               setLoading(true);
               setLoadFailed(false);
@@ -200,13 +200,13 @@ export function ListingComments({ lang, productId, visible = true }: Props) {
             placeholder={homeCopy("commentsPlaceholder", lang)}
             disabled={!liveId || posting}
           />
-          <button type="submit" className="btn" disabled={!liveId || posting}>
+          <button type="submit" className="hh-btn hh-btn-dark" disabled={!liveId || posting}>
             {homeCopy("commentsSubmit", lang)}
           </button>
         </form>
       ) : canModerate ? null : (
         <Link
-          className="pd-comments-signin-row"
+          className="hh-btn hh-btn-ghost pd-comments-signin-row"
           href={signInHref(`/app/p/${productId}`)}
         >
           {homeCopy("commentsSignIn", lang)}

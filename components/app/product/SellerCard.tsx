@@ -121,7 +121,7 @@ export function SellerCard({
             </p>
             <button
               type="button"
-              className="btn full"
+              className="hh-btn hh-btn-dark full"
               style={{ marginTop: 12 }}
               onClick={() => setSheetOpen(false)}
             >

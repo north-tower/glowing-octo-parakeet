@@ -24,7 +24,14 @@ type LandingLangContextValue = {
 
 const LandingLangContext = createContext<LandingLangContextValue | null>(null);
 
-export function LandingLangProvider({ children }: { children: ReactNode }) {
+export function LandingLangProvider({
+  children,
+  onLangChange,
+}: {
+  children: ReactNode;
+  /** Lets a host shell with its own language state follow the toggle. */
+  onLangChange?: (lang: LandingLang) => void;
+}) {
   const [lang, setLangState] = useState<LandingLang>("en");
   const [ready, setReady] = useState(false);
 
@@ -39,10 +46,14 @@ export function LandingLangProvider({ children }: { children: ReactNode }) {
     applyLang(lang);
   }, [lang, ready]);
 
-  const setLang = useCallback((next: LandingLang) => {
-    storeLang(next);
-    setLangState(next);
-  }, []);
+  const setLang = useCallback(
+    (next: LandingLang) => {
+      storeLang(next);
+      setLangState(next);
+      onLangChange?.(next);
+    },
+    [onLangChange],
+  );
 
   const t = useCallback(
     (en: string, sw: string) => (lang === "sw" ? sw : en),

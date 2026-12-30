@@ -1,7 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ProductDetailShellLoading } from "@/components/app/loading/LoadingUi";
+import { ProductDetailSkeleton } from "@/components/app/loading/LoadingUi";
 import { ProductDetailShell } from "@/components/app/ProductDetailShell";
 import { getPublicListingById } from "@/lib/server/catalog";
 import { itemById } from "@/lib/nakuru/data/items";
@@ -179,7 +179,7 @@ export async function generateMetadata({
 
 export default function ProductDetailPage({ params }: PageProps) {
   return (
-    <Suspense fallback={<ProductDetailShellLoading />}>
+    <Suspense fallback={<ProductDetailSkeleton />}>
       <ProductDetailLoaded params={params} />
     </Suspense>
   );

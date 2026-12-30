@@ -16,6 +16,7 @@ export function ProductAskChip({ lang, productId, listingTitle }: Props) {
   return (
     <div className="assistant-entry-row pd-cta-ask">
       <AssistantEntryChip
+        className="hh-btn hh-btn-ghost"
         label={homeCopy("assistantEntryProduct", lang)}
         onClick={() =>
           openAssistant({

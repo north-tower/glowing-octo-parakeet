@@ -15,7 +15,34 @@ const NAV = [
   { href: "/#explore", en: "What's on", sw: "Kilichopo" },
 ] as const;
 
-export function HubHeader() {
+function SearchLink({ href }: { href: string }) {
+  const content = (
+    <>
+      <Search size={18} strokeWidth={1.75} aria-hidden />
+      <span>
+        <Bi en="Search" sw="Tafuta" />
+      </span>
+    </>
+  );
+  if (href.startsWith("#")) {
+    return (
+      <a className="hh-icon-link" href={href} aria-label="Search listings">
+        {content}
+      </a>
+    );
+  }
+  return (
+    <Link className="hh-icon-link" href={href} aria-label="Search listings">
+      {content}
+    </Link>
+  );
+}
+
+export function HubHeader({
+  searchHref = "#hero-search",
+}: {
+  searchHref?: string;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -67,12 +94,7 @@ export function HubHeader() {
             ))}
           </nav>
           <div className="hh-header-actions">
-            <a className="hh-icon-link" href="#hero-search" aria-label="Search listings">
-              <Search size={18} strokeWidth={1.75} aria-hidden />
-              <span>
-                <Bi en="Search" sw="Tafuta" />
-              </span>
-            </a>
+            <SearchLink href={searchHref} />
             <Link className="hh-icon-link" href="/app?tab=acc" aria-label="Saved listings">
               <Heart size={18} strokeWidth={1.75} aria-hidden />
               <span>

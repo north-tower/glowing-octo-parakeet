@@ -128,14 +128,14 @@ export function ListingInAppMessages({
           <div className="pd-msg-actions">
             <button
               type="submit"
-              className="btn full pd-seller-msg"
+              className="hh-btn hh-btn-dark full pd-seller-msg"
               disabled={!liveId || posting}
             >
               {homeCopy("productMessageSeller", lang)}
             </button>
             <button
               type="button"
-              className="btn s o"
+              className="hh-btn hh-btn-ghost"
               onClick={onOpenInbox}
             >
               {homeCopy("messagesOpenInbox", lang)}
@@ -144,7 +144,7 @@ export function ListingInAppMessages({
         </form>
       ) : (
         <Link
-          className="pd-comments-signin-row"
+          className="hh-btn hh-btn-ghost pd-comments-signin-row"
           href={signInHref(`/app/p/${productId}`)}
         >
           {homeCopy("messagesSignIn", lang)}
