@@ -1,11 +1,22 @@
-import type { ReactNode } from "react";
+import { connection } from "next/server";
+import { Suspense, type ReactNode } from "react";
 
-export const dynamic = "force-dynamic";
+async function RuntimeMarker() {
+  await connection();
+  return null;
+}
 
 export default function StaffVendorIdLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <RuntimeMarker />
+      </Suspense>
+      {children}
+    </>
+  );
 }
