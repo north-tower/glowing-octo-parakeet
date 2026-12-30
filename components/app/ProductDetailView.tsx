@@ -92,6 +92,7 @@ export function ProductDetailView({
   const live = isLiveCatalogEnabled();
   const { saved, toggle: toggleSaved } = useSavedListing(productId);
 
+  const [loadError, setLoadError] = useState(false);
   const [rawListing, setRawListing] = useState<Listing | null | undefined>(
     () => {
       if (initialListing) return toProductCardItem(initialListing);
@@ -117,6 +118,7 @@ export function ProductDetailView({
 
     if (!live) {
       setRawListing(null);
+      setLoadError(false);
       return;
     }
 
@@ -129,9 +131,11 @@ export function ProductDetailView({
       syncLiveListings([item]);
       setRawListing(item);
       setApiMeta(apiMetaFromRow(row));
+      setLoadError(false);
     } catch {
       setRawListing(null);
       setApiMeta(null);
+      setLoadError(true);
     }
   }, [initialListing, live, productId]);
 
@@ -195,6 +199,10 @@ export function ProductDetailView({
     }
   };
 
+  const openMessage = () => {
+    messageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const requestViewing = () => {
     if (!detail) return;
     if (live) {
@@ -239,9 +247,12 @@ export function ProductDetailView({
       return;
     }
 
-    if (detailMode === "property" || detailMode === "cars") {
+    if (detailMode === "property") {
       requestViewing();
+      return;
     }
+
+    openMessage();
   };
 
   if (rawListing === undefined) {
@@ -257,11 +268,33 @@ export function ProductDetailView({
             {homeCopy("productBack", lang)}
           </Link>
           <div className="card pd-card">
-            <p className="t">{homeCopy("productNotFoundTitle", lang)}</p>
-            <p className="m">{homeCopy("productNotFoundBody", lang)}</p>
-            <Link href="/app" className="btn o full" style={{ marginTop: 12 }}>
-              {homeCopy("productBrowse", lang)}
-            </Link>
+            <p className="t">
+              {homeCopy(
+                loadError ? "productLoadError" : "productNotFoundTitle",
+                lang,
+              )}
+            </p>
+            {loadError ? null : (
+              <p className="m">{homeCopy("productNotFoundBody", lang)}</p>
+            )}
+            {loadError ? (
+              <button
+                type="button"
+                className="btn o full"
+                style={{ marginTop: 12 }}
+                onClick={() => {
+                  setRawListing(undefined);
+                  setLoadError(false);
+                  void load();
+                }}
+              >
+                {homeCopy("productRetry", lang)}
+              </button>
+            ) : (
+              <Link href="/app" className="btn o full" style={{ marginTop: 12 }}>
+                {homeCopy("productBrowse", lang)}
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -294,17 +327,13 @@ export function ProductDetailView({
     if (addedPulse) primaryLabel = `${homeCopy("addedToCart", lang)} ✓`;
     else if (goCart || inCart > 0) primaryLabel = homeCopy("productGoToCart", lang);
     else primaryLabel = homeCopy("addToCart", lang);
-  } else if (mode === "property" || mode === "cars") {
+  } else if (layout.primaryCta === "requestViewing") {
     primaryLabel = homeCopy("productRequestViewing", lang);
   } else if (mode === "services") {
     primaryLabel = serviceHeld
       ? "Quote — coming soon"
       : homeCopy("productRequestQuote", lang);
   }
-
-  const openMessage = () => {
-    messageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   return (
     <>
@@ -323,14 +352,21 @@ export function ProductDetailView({
           hero={hero}
         />
 
-        <div className="pd-inner">
+        <div className="pd-col-aside">
           {header}
-
           <ListingQuickActions
             lang={lang}
             callHref={callHref}
             whatsappHref={whatsappHref}
             onMessage={openMessage}
+            primaryLabel={primaryLabel}
+            onPrimary={handlePrimary}
+            primaryDisabled={serviceHeld || (mode === "shop" && shopBlock)}
+            primaryTitle={
+              shopBlock ? homeCopy("productOutsideZone", lang) : undefined
+            }
+            primaryDone={addedPulse}
+            showMessageSecondary={layout.primaryCta !== "messageSeller"}
             askSlot={
               <ProductAskChip
                 lang={lang}
@@ -339,10 +375,12 @@ export function ProductDetailView({
               />
             }
           />
-
           {seller}
-          {facts}
+        </div>
+
+        <div className="pd-inner pd-col-main">
           {description}
+          {facts}
           <ListingTypeSections
             lang={lang}
             layout={layout}

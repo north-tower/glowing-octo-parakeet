@@ -47,17 +47,26 @@ export function useStickyBar<T extends HTMLElement = HTMLElement>(
       };
     }
 
-    ROOT().setAttribute("data-sticky-bar", "1");
-
-    const apply = () => measureAndSet(node);
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const apply = () => {
+      if (!mq.matches) {
+        ROOT().removeAttribute("data-sticky-bar");
+        resetStickyBar();
+        return;
+      }
+      ROOT().setAttribute("data-sticky-bar", "1");
+      measureAndSet(node);
+    };
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(node);
     window.addEventListener("resize", apply);
+    mq.addEventListener("change", apply);
 
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", apply);
+      mq.removeEventListener("change", apply);
       ROOT().removeAttribute("data-sticky-bar");
       resetStickyBar();
     };

@@ -43,6 +43,7 @@ export function ListingComments({ lang, productId, visible = true }: Props) {
   const [comments, setComments] = useState<ListingCommentRow[]>([]);
   const [body, setBody] = useState("");
   const [status, setStatus] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(Boolean(liveId));
   const [posting, setPosting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -68,8 +69,9 @@ export function ListingComments({ lang, productId, visible = true }: Props) {
       );
       setComments(rows);
       setStatus(null);
+      setLoadFailed(false);
     } catch {
-      setStatus(homeCopy("commentsLoadError", lang));
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -129,6 +131,23 @@ export function ListingComments({ lang, productId, visible = true }: Props) {
 
       {loading ? (
         <CommentsSkeleton />
+      ) : loadFailed ? (
+        <div className="pd-inline-error">
+          <p className="m" role="alert">
+            {homeCopy("commentsLoadError", lang)}
+          </p>
+          <button
+            type="button"
+            className="btn o"
+            onClick={() => {
+              setLoading(true);
+              setLoadFailed(false);
+              void load();
+            }}
+          >
+            {homeCopy("commentsRetry", lang)}
+          </button>
+        </div>
       ) : comments.length === 0 ? (
         <p className="m">{homeCopy("commentsEmpty", lang)}</p>
       ) : (

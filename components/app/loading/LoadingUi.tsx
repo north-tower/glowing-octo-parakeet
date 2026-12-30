@@ -63,14 +63,17 @@ export function LoadingInline({ label = "Loading…" }: { label?: string }) {
 export function ProductDetailSkeleton() {
   return (
     <div className="pd" aria-busy="true" aria-label="Loading product">
-      <div className="pd-skel pim" />
-      <div className="pd-inner">
+      <div className="pd-skel pd-skel-hero" />
+      <div className="pd-col-aside">
         <div className="pd-skel" style={{ height: 28, width: "70%" }} />
         <div className="pd-skel" style={{ height: 18, width: "40%" }} />
-        <div
-          className="pd-skel"
-          style={{ height: 72, width: "100%", marginTop: 8 }}
-        />
+        <div className="pd-skel" style={{ height: 48, width: "100%" }} />
+        <div className="pd-skel" style={{ height: 44, width: "100%" }} />
+      </div>
+      <div className="pd-inner pd-col-main">
+        <div className="pd-skel" style={{ height: 14, width: "100%" }} />
+        <div className="pd-skel" style={{ height: 14, width: "88%" }} />
+        <div className="pd-skel" style={{ height: 14, width: "64%" }} />
       </div>
     </div>
   );

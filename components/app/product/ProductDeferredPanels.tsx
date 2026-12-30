@@ -38,9 +38,7 @@ export function ProductDeferredPanels({
       </DeferUntilVisible>
 
       <div ref={messageRef}>
-        <DeferUntilVisible
-          placeholder={<div className="card pd-card pd-seller" aria-hidden />}
-        >
+        <DeferUntilVisible placeholder={<CommentsSkeleton />}>
           <ListingInAppMessages
             lang={lang}
             productId={productId}

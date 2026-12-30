@@ -129,6 +129,8 @@ export type HomeCopyKey =
   | "productNotFoundTitle"
   | "productNotFoundBody"
   | "productBrowse"
+  | "productLoadError"
+  | "productRetry"
   | "productShare"
   | "productShareCopied"
   | "productShareAria"
@@ -411,6 +413,7 @@ export type HomeCopyKey =
   | "commentsLoading"
   | "commentsPostError"
   | "commentsLoadError"
+  | "commentsRetry"
   | "commentsForbidden"
   | "commentsRateLimited"
   | "commentsNotFound"
@@ -763,6 +766,11 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
     sw: "Labda limekwisha au kiungo ni cha zamani.",
   },
   productBrowse: { en: "Browse marketplace", sw: "Vinjari soko" },
+  productLoadError: {
+    en: "Couldn’t load this listing.",
+    sw: "Imeshindwa kupakia tangazo hili.",
+  },
+  productRetry: { en: "Try again", sw: "Jaribu tena" },
   productShare: { en: "Share", sw: "Shiriki" },
   productShareCopied: { en: "Link copied", sw: "Kiungo kimenakiliwa" },
   productShareAria: { en: "Share this listing", sw: "Shiriki tangazo hili" },
@@ -1293,6 +1301,7 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
     en: "Couldn’t load comments.",
     sw: "Imeshindwa kupakia maoni.",
   },
+  commentsRetry: { en: "Try again", sw: "Jaribu tena" },
   commentsForbidden: {
     en: "You can’t do that.",
     sw: "Huwezi kufanya hivyo.",

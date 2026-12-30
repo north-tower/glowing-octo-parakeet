@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   UtensilsCrossed,
   CalendarDays,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { Bi } from "@/components/landing/Bi";
@@ -79,6 +80,15 @@ const CARDS = [
     hintEn: "Fresh produce and meals",
     hintSw: "Mazao na milo",
   },
+  {
+    href: "/pos",
+    icon: Wallet,
+    en: "NakuruHub POS",
+    sw: "NakuruHub POS",
+    hintEn: "Till for the counter — a separate product",
+    hintSw: "Kaunta — bidhaa tofauti",
+    featured: true,
+  },
 ] as const;
 
 export function HubCategories() {
@@ -103,7 +113,10 @@ export function HubCategories() {
           {CARDS.map((card) => {
             const Icon = card.icon;
             return (
-              <li key={card.en}>
+              <li
+                key={card.en}
+                className={"featured" in card && card.featured ? "hh-cat-pos" : undefined}
+              >
                 <Link className="hh-cat-card" href={card.href}>
                   <span className="hh-cat-icon" aria-hidden>
                     <Icon size={20} strokeWidth={1.75} />

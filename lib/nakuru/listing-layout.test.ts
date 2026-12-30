@@ -17,9 +17,9 @@ describe("LISTING_LAYOUT", () => {
     expect(LISTING_LAYOUT.services.primaryCta).toBe("requestQuote");
   });
 
-  it("uses viewing CTA for property and cars", () => {
+  it("uses viewing CTA for property only", () => {
     expect(LISTING_LAYOUT.property.primaryCta).toBe("requestViewing");
-    expect(LISTING_LAYOUT.cars.primaryCta).toBe("requestViewing");
+    expect(LISTING_LAYOUT.cars.primaryCta).toBe("messageSeller");
     expect(LISTING_LAYOUT.property.showQuantity).toBe(false);
   });
 });

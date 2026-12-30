@@ -3,6 +3,7 @@ import {
   attributeRowsFromRecord,
   listingDisplayPrice,
   listingKeyFacts,
+  similarByCategory,
   toProductDetail,
 } from "./listing-detail";
 import type { Listing } from "@/lib/nakuru/types";
@@ -63,5 +64,22 @@ describe("listingKeyFacts", () => {
     expect(keys).toContain("hours");
     expect(keys).toContain("serviceArea");
     expect(keys).not.toContain("condition");
+  });
+});
+
+describe("similarByCategory", () => {
+  it("matches category, skips the current listing and repeated ids", () => {
+    const detail = toProductDetail(service, "en");
+    const items: Listing[] = [
+      service,
+      { ...service, id: "dup", c: "phone-and-laptop-repair" },
+      { ...service, id: "dup", c: "phone-and-laptop-repair" },
+      { ...service, id: "other", c: "property" },
+      { ...service, id: "ok", c: "phone-and-laptop-repair" },
+    ];
+    expect(similarByCategory(items, detail).map((x) => x.id)).toEqual([
+      "dup",
+      "ok",
+    ]);
   });
 });

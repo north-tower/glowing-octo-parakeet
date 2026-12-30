@@ -15,7 +15,10 @@ import {
   toProductCardItem,
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
-import type { RelatedListings } from "@/lib/nakuru/related-listings";
+import {
+  pickSimilarListings,
+  type RelatedListings,
+} from "@/lib/nakuru/related-listings";
 import {
   SimilarListings,
   similarCategoryTitle,
@@ -110,22 +113,23 @@ function relatedRails(
   detail: ReturnType<typeof toProductDetail>,
   related?: RelatedListings,
 ) {
-  const fromSeller = (related?.fromSeller ?? []).map(toProductCardItem);
-  const sellerIds = new Set(fromSeller.map((x) => String(x.id)));
-  const similarOnly = (related?.similar ?? [])
-    .map(toProductCardItem)
-    .filter((x) => !sellerIds.has(String(x.id)));
+  const fromSellerRows = related?.fromSeller ?? [];
+  const similarRows = pickSimilarListings(
+    { id: String(detail.id), category: detail.c },
+    related?.similar ?? [],
+    fromSellerRows,
+  );
   return (
     <>
       <SimilarListings
         lang={LANG}
         title={homeCopy("productMoreFromSeller", LANG)}
-        items={fromSeller}
+        items={fromSellerRows.map(toProductCardItem)}
       />
       <SimilarListings
         lang={LANG}
         title={similarCategoryTitle(detail, LANG)}
-        items={similarOnly}
+        items={similarRows.map(toProductCardItem)}
       />
     </>
   );

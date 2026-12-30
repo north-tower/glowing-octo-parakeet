@@ -46,6 +46,7 @@
     "@types/supertest": "^7.2.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lighthouse": "^13.9.1",
     "playwright": "^1.65.1",
     "pngjs": "^7.0.0",
     "postcss": "^8.5.33",

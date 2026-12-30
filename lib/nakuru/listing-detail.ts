@@ -181,11 +181,17 @@ export function similarByCategory(
   current: ProductDetail,
   limit = 6,
 ): Listing[] {
-  return items
-    .filter(
-      (x) => String(x.id) !== String(current.id) && x.c === current.c,
-    )
-    .slice(0, limit);
+  const seen = new Set<string>([String(current.id)]);
+  const out: Listing[] = [];
+  for (const x of items) {
+    const id = String(x.id);
+    if (seen.has(id)) continue;
+    if (x.c !== current.c) continue;
+    seen.add(id);
+    out.push(x);
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 export function listingCategoryLabel(detail: Listing): string {
