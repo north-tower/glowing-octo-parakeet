@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { PosMarketingPage } from "@/components/landing/PosMarketingPage";
 
 export const metadata: Metadata = {
-  title: "NakuruHub POS — Till for shops in Nakuru",
+  title: "Your shop on NakuruHub — listings, WhatsApp, and the till",
   description:
-    "NakuruHub POS is the till for shops on NakuruHub — sales, credit, and today’s numbers at the counter. Try the view-only demo.",
+    "Sell on NakuruHub with listings and WhatsApp today. NakuruHub POS is the till for the same stock. Paying on the listing comes next. Try the till or WhatsApp a demo.",
   alternates: { canonical: "/pos" },
 };
 

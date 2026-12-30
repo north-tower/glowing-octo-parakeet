@@ -1,5 +1,7 @@
-import { LandingPage } from "@/components/landing/LandingPage";
+import { HubLandingPage } from "@/components/landing/hub/HubLandingPage";
+import { getHubLandingListings } from "@/lib/server/hub-landing";
 
-export default function Home() {
-  return <LandingPage />;
+export default async function Home() {
+  const listings = await getHubLandingListings();
+  return <HubLandingPage listings={listings} />;
 }

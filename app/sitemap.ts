@@ -40,6 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/", 1, "weekly"),
     page("/nakuru", 0.9),
     page("/pos", 0.7, "weekly"),
+    page("/privacy", 0.3, "yearly"),
+    page("/terms", 0.3, "yearly"),
     page("/app", 0.65),
     ...categoryPages,
     ...areaPages,
