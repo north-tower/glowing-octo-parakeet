@@ -66,6 +66,11 @@ export type ApiFetchOptions = RequestInit & {
   skipAuthRetry?: boolean;
 };
 
+export type JsonFetch = <T = unknown>(
+  path: string,
+  options?: ApiFetchOptions,
+) => Promise<T>;
+
 export async function apiFetch<T = unknown>(
   path: string,
   options: ApiFetchOptions = {},

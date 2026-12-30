@@ -19,6 +19,7 @@ All schema changes live in `supabase/migrations/`. Apply them to your **Supabase
 | `supabase/migrations/010_listing_comments.sql` | Public listing comments |
 | `supabase/migrations/016_listing_message_threads.sql` | In-app buyer–seller message threads |
 | `supabase/migrations/011_users_role_customer.sql` | Keep marketplace `users.role` as `customer` (shop is `vendors`) |
+| `supabase/migrations/020_vendor_recommendations.sql` | Hub-team notes on a shop (`vendor_recommendations`) |
 
 Run **003** first, then **004**, on an **empty** `public` schema (new project or fresh database).
 

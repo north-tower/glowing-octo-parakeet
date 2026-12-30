@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch } from "@/lib/nakuru/api";
+import { apiFetch, type JsonFetch } from "@/lib/nakuru/api";
 import { EarningsSkeleton } from "@/components/app/loading/LoadingUi";
 import { useCallback, useEffect, useState } from "react";
 
@@ -11,20 +11,28 @@ type Earnings = {
   mpesaTotal: number;
 };
 
-export function VendorEarningsPanel() {
+type Props = {
+  fetchFn?: JsonFetch;
+  path?: string;
+};
+
+export function VendorEarningsPanel({
+  fetchFn = apiFetch,
+  path = "/api/vendor/earnings",
+}: Props = {}) {
   const [data, setData] = useState<Earnings | null>(null);
   const [error, setError] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const row = await apiFetch<Earnings>("/api/vendor/earnings");
+      const row = await fetchFn<Earnings>(path);
       setData(row);
       setError(false);
     } catch {
       setData(null);
       setError(true);
     }
-  }, []);
+  }, [fetchFn, path]);
 
   useEffect(() => {
     void load();

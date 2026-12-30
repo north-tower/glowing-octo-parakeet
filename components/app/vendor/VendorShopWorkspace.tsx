@@ -15,6 +15,7 @@ import { ZoneSheet } from "@/components/app/ZoneSheet";
 import { VendorEarningsPanel } from "@/components/app/vendor/VendorEarningsPanel";
 import { VendorOrdersPanel } from "@/components/app/vendor/VendorOrdersPanel";
 import { VendorProductForm } from "@/components/app/vendor/VendorProductForm";
+import { VendorRecommendationsList } from "@/components/app/vendor/VendorRecommendationsList";
 import { ShopBannerUpload } from "@/components/app/vendor/ShopBannerUpload";
 import { VendorStockPanel } from "@/components/app/vendor/VendorStockPanel";
 import { apiFetch, ApiError } from "@/lib/nakuru/api";
@@ -258,6 +259,8 @@ export function VendorShopWorkspace({
           </div>
         </div>
       </section>
+
+      {approved ? <VendorRecommendationsList /> : null}
 
       <nav className="shop-tabs" role="tablist" aria-label="Shop tools">
         {TABS.map((item) => (

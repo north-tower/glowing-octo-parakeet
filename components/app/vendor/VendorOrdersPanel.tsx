@@ -2,7 +2,7 @@
 
 import { CardRowsSkeleton } from "@/components/app/loading/LoadingUi";
 import { VendorInquiriesList } from "@/components/app/vendor/VendorInquiriesList";
-import { apiFetch, ApiError } from "@/lib/nakuru/api";
+import { apiFetch, ApiError, type JsonFetch } from "@/lib/nakuru/api";
 import { useCallback, useEffect, useState } from "react";
 
 type VendorOrder = {
@@ -29,23 +29,31 @@ function statusLabel(status: string): string {
 
 type Props = {
   toast: (msg: string) => void;
+  fetchFn?: JsonFetch;
+  listPath?: string;
+  readOnly?: boolean;
 };
 
-export function VendorOrdersPanel({ toast }: Props) {
+export function VendorOrdersPanel({
+  toast,
+  fetchFn = apiFetch,
+  listPath = "/api/vendor/orders",
+  readOnly = false,
+}: Props) {
   const [orders, setOrders] = useState<VendorOrder[] | null>(null);
   const [error, setError] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const data = await apiFetch<{ orders: VendorOrder[] }>("/api/vendor/orders");
+      const data = await fetchFn<{ orders: VendorOrder[] }>(listPath);
       setOrders(data.orders ?? []);
       setError(false);
     } catch {
       setOrders([]);
       setError(true);
     }
-  }, []);
+  }, [fetchFn, listPath]);
 
   useEffect(() => {
     void load();
@@ -116,7 +124,8 @@ export function VendorOrdersPanel({ toast }: Props) {
                     .map((item) => `${item.qty}× ${item.title}`)
                     .join(", ")}
                 </div>
-                {order.status === "placed" || order.status === "accepted" ? (
+                {!readOnly &&
+                (order.status === "placed" || order.status === "accepted") ? (
                   <div className="listing-photo-row">
                     {order.status === "placed" ? (
                       <button
@@ -152,7 +161,7 @@ export function VendorOrdersPanel({ toast }: Props) {
           </ul>
         )}
       </div>
-      <VendorInquiriesList />
+      {readOnly ? null : <VendorInquiriesList />}
     </>
   );
 }
