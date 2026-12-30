@@ -14,7 +14,9 @@ import {
 import { kes } from "@/lib/nakuru/format";
 import type { Listing } from "@/lib/nakuru/types";
 import { requireAuth } from "@/lib/nakuru/require-auth";
-import { usePathname } from "next/navigation";
+import { listingModeOf } from "@/lib/nakuru/listing-mode";
+import { signInHref } from "@/lib/nakuru/post-sign-in-tab";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 
 type Props = {
@@ -28,18 +30,18 @@ export function ServiceInquiryModal({ listing, onClose }: Props) {
   const { user, ready } = useAuth();
   const { state, dispatch, toast } = useNakuruApp();
   const pathname = usePathname();
+  const router = useRouter();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const viewing =
-    listing.c === "property" || listing.c === "cars";
+  const isProperty = listingModeOf(listing) === "property";
+  const viewing = isProperty || listing.c === "cars";
   const titleKey = viewing ? "inquiryViewingTitle" : "inquiryQuoteTitle";
   const sentKey = viewing ? "inquiryViewingSent" : "inquiryQuoteSent";
   const submitKey = viewing ? "inquiryViewingSubmit" : "inquiryQuoteSubmit";
   const placeholderKey = viewing
     ? "inquiryViewingPlaceholder"
     : "inquiryQuotePlaceholder";
-  const priceLine =
-    listing.c === "property"
+  const priceLine = isProperty
       ? (() => {
           const { amount, suffix } = formatPropertyPrice(
             listing.p,
@@ -61,9 +63,14 @@ export function ServiceInquiryModal({ listing, onClose }: Props) {
   const goSignIn = useCallback(() => {
     requireAuth(user, { tab: state.tab, path: pathname ?? undefined }, () => {
       onClose();
+      // The detail route has no account tab to switch to.
+      if (pathname?.startsWith("/app/p/")) {
+        router.push(signInHref(pathname));
+        return;
+      }
       dispatch({ type: "SET_TAB", tab: "acc" });
     });
-  }, [dispatch, onClose, pathname, state.tab, user]);
+  }, [dispatch, onClose, pathname, router, state.tab, user]);
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();

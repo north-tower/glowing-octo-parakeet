@@ -1,7 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ProductDetailShellLoading } from "@/components/app/loading/LoadingUi";
+import { ProductDetailSkeleton } from "@/components/app/loading/LoadingUi";
 import { ProductDetailShell } from "@/components/app/ProductDetailShell";
 import { getPublicListingById } from "@/lib/server/catalog";
 import { itemById } from "@/lib/nakuru/data/items";
@@ -177,7 +177,15 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductDetailPage({ params }: PageProps) {
+export default function ProductDetailPage({ params }: PageProps) {
+  return (
+    <Suspense fallback={<ProductDetailSkeleton />}>
+      <ProductDetailLoaded params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetailLoaded({ params }: PageProps) {
   const { id } = await params;
   const listing = await loadListing(id);
   if (isLiveCatalogEnabled() && !listing) notFound();
@@ -195,13 +203,11 @@ export default async function ProductDetailPage({ params }: PageProps) {
           />
         </>
       )}
-      <Suspense fallback={<ProductDetailShellLoading />}>
-        <ProductDetailShell
-          productId={id}
-          initialListing={listing}
-          related={related}
-        />
-      </Suspense>
+      <ProductDetailShell
+        productId={id}
+        initialListing={listing}
+        related={related}
+      />
     </>
   );
 }

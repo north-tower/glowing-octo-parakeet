@@ -86,7 +86,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-KE" data-theme="light" className={nakuruFontClassName}>
+    <html
+      lang="en-KE"
+      data-theme="light"
+      data-scroll-behavior="smooth"
+      className={nakuruFontClassName}
+    >
       {/* Default landing chrome; /app, /auth, and /staff flip to `app` in nested layouts. */}
       <body className={bodyClassForPath(null)} suppressHydrationWarning>
         <script

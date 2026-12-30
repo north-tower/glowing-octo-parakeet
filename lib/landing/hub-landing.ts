@@ -1,6 +1,8 @@
 import { OFFICIAL_CATEGORY_SEED } from "@/lib/nakuru/data/official-category-seed";
 import { formatListingPriceParts } from "@/lib/nakuru/format-listing-price";
-import { classifiedLocation } from "@/lib/nakuru/listing-card-display";
+import type { LandingLang } from "@/lib/nakuru/i18n";
+import { listingToCardProps } from "@/lib/nakuru/listing-card-props";
+import type { ListingCardProps } from "@/lib/nakuru/listing-card-types";
 import { isPlaceholderImage } from "@/lib/nakuru/listing-image";
 import { toProductCardItem, type ApiListing } from "@/lib/nakuru/listings-map";
 
@@ -25,7 +27,19 @@ export type HubLandingListing = {
   bucket: HubBucket;
   imageUrl: string | null;
   createdAt: string | null;
+  card: ListingCardProps;
+  /** Swahili price affixes; the rest of `card` is language-neutral. */
+  cardPriceSw: Pick<ListingCardProps, "pricePrefix" | "priceSuffix">;
 };
+
+export function hubListingCardProps(
+  listing: HubLandingListing,
+  lang: LandingLang,
+): ListingCardProps {
+  return lang === "sw"
+    ? { ...listing.card, ...listing.cardPriceSw }
+    : listing.card;
+}
 
 const BY_SLUG = new Map(
   OFFICIAL_CATEGORY_SEED.map((row) => [row.slug, row] as const),
@@ -64,21 +78,25 @@ export function hubBucketForCategory(slug: string): HubBucket {
 export function toHubLandingListing(row: ApiListing): HubLandingListing {
   const item = toProductCardItem(row);
   const price = formatListingPriceParts(item, "en");
-  const location =
-    classifiedLocation(item) ??
-    item.attrs?.area?.trim() ??
-    "Nakuru";
+  const priceSw = formatListingPriceParts(item, "sw");
+  const imageUrl = row.imageUrl || row.galleryUrls?.[0] || null;
+  const card = {
+    ...listingToCardProps(item, "en"),
+    imageUrl: imageUrl ?? undefined,
+  };
   return {
     id: String(row.id),
-    href: `/app/p/${encodeURIComponent(String(row.id))}`,
+    href: card.href,
     title: row.title,
     priceLabel: price.label,
-    location,
+    location: card.location,
     seller: row.vendor,
     categoryLabel: row.categoryLabel?.trim() || item.categoryLabel || "Listing",
     bucket: hubBucketForCategory(row.category),
-    imageUrl: row.imageUrl || row.galleryUrls?.[0] || null,
+    imageUrl,
     createdAt: row.createdAt ?? null,
+    card,
+    cardPriceSw: { pricePrefix: priceSw.prefix, priceSuffix: priceSw.suffix },
   };
 }
 

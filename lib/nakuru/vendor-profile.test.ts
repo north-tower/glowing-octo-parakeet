@@ -5,10 +5,14 @@ describe("accountMenuRows", () => {
   it("includes Become a seller when signed in with no shop", () => {
     const rows = accountMenuRows(null, true);
     const selling = rows.filter((r) => r.section === "selling");
-    expect(selling).toHaveLength(1);
+    expect(selling).toHaveLength(2);
     expect(selling[0]).toMatchObject({
       actionId: "acc:vendor",
       labelKey: "accSell",
+    });
+    expect(selling[1]).toMatchObject({
+      actionId: "acc:pos",
+      labelKey: "accPos",
     });
     expect(selling[0]?.disabled).toBeFalsy();
   });
@@ -46,5 +50,13 @@ describe("accountMenuRows", () => {
       actionId: "acc:vendor",
       labelKey: "accMyShop",
     });
+  });
+
+  it("appends NakuruHub POS for signed-in accounts", () => {
+    const rows = accountMenuRows(null, true);
+    expect(rows.filter((r) => r.actionId === "acc:pos")).toHaveLength(1);
+    expect(accountMenuRows(null, false).some((r) => r.actionId === "acc:pos")).toBe(
+      false,
+    );
   });
 });

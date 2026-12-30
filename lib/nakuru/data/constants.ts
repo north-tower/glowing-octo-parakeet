@@ -25,7 +25,7 @@ export const BROWSE_SIDES = [
 export const ACT: Record<string, string> = {
   shop: "Add to cart",
   property: "Request viewing",
-  cars: "Request viewing",
+  cars: "Message seller",
   services: "Request quote",
   rider: "Request quote",
   taxi: "Request quote",

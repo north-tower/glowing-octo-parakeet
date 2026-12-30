@@ -3,6 +3,7 @@
 import { Heart, Menu, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Bi } from "@/components/landing/Bi";
 import { BRAND_LOGO_MARK, BRAND_NAME, BRAND_TAGLINE } from "@/lib/nakuru/brand";
@@ -12,11 +13,40 @@ const NAV = [
   { href: "/category/real-estate", en: "Property", sw: "Mali" },
   { href: "/category/vehicles", en: "Motors", sw: "Magari" },
   { href: "/category/services", en: "Services", sw: "Huduma" },
+  { href: "/pos", en: "POS", sw: "POS" },
   { href: "/#explore", en: "What's on", sw: "Kilichopo" },
 ] as const;
 
-export function HubHeader() {
+function SearchLink({ href }: { href: string }) {
+  const content = (
+    <>
+      <Search size={18} strokeWidth={1.75} aria-hidden />
+      <span>
+        <Bi en="Search" sw="Tafuta" />
+      </span>
+    </>
+  );
+  if (href.startsWith("#")) {
+    return (
+      <a className="hh-icon-link" href={href} aria-label="Search listings">
+        {content}
+      </a>
+    );
+  }
+  return (
+    <Link className="hh-icon-link" href={href} aria-label="Search listings">
+      {content}
+    </Link>
+  );
+}
+
+export function HubHeader({
+  searchHref = "#hero-search",
+}: {
+  searchHref?: string;
+}) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <>
@@ -52,7 +82,7 @@ export function HubHeader() {
               <strong>
                 nakuru<span>hub</span>
               </strong>
-              <em>{BRAND_TAGLINE}</em>
+              <em className="hh-brand-tagline">{BRAND_TAGLINE}</em>
             </span>
           </Link>
           <nav className={open ? "hh-nav is-open" : "hh-nav"} aria-label="Site">
@@ -60,6 +90,7 @@ export function HubHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <Bi en={item.en} sw={item.sw} />
@@ -67,12 +98,7 @@ export function HubHeader() {
             ))}
           </nav>
           <div className="hh-header-actions">
-            <a className="hh-icon-link" href="#hero-search" aria-label="Search listings">
-              <Search size={18} strokeWidth={1.75} aria-hidden />
-              <span>
-                <Bi en="Search" sw="Tafuta" />
-              </span>
-            </a>
+            <SearchLink href={searchHref} />
             <Link className="hh-icon-link" href="/app?tab=acc" aria-label="Saved listings">
               <Heart size={18} strokeWidth={1.75} aria-hidden />
               <span>
@@ -107,6 +133,7 @@ export function HubHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <Bi en={item.en} sw={item.sw} />

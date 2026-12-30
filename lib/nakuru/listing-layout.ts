@@ -1,6 +1,10 @@
 import type { ListingMode } from "@/lib/nakuru/types";
 
-export type ListingPrimaryCta = "addToCart" | "requestQuote" | "requestViewing";
+export type ListingPrimaryCta =
+  | "addToCart"
+  | "requestQuote"
+  | "requestViewing"
+  | "messageSeller";
 
 export type ListingLayoutConfig = {
   primaryCta: ListingPrimaryCta;
@@ -51,7 +55,7 @@ export const LISTING_LAYOUT: Record<ListingMode, ListingLayoutConfig> = {
     showKeyFactsGrid: true,
   },
   cars: {
-    primaryCta: "requestViewing",
+    primaryCta: "messageSeller",
     secondary: ["call", "whatsapp", "message"],
     showQuantity: false,
     showDelivery: false,

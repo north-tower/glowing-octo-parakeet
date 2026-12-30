@@ -209,7 +209,7 @@ export function HomeFirstPaint({ data }: { data: HomeBootstrap }) {
                   {fresh.map((item, i) => (
                     <div key={String(item.id)} className="lc-rail-slot">
                       <ListingCard
-                        {...listingToCardProps(item, LANG, DEFAULT_AREA)}
+                        {...listingToCardProps(item, LANG)}
                         lang={LANG}
                         variant="rail"
                         priorityImage={i < 1}

@@ -6,7 +6,7 @@ import { ProductDetailView } from "@/components/app/ProductDetailView";
 import { SellerCard } from "@/components/app/product/SellerCard";
 import { listingIconKey } from "@/lib/nakuru/listing-icon";
 import {
-  categoryTint,
+  listingCategoryLabel,
   listingKeyFacts,
   toProductDetail,
 } from "@/lib/nakuru/listing-detail";
@@ -15,12 +15,13 @@ import {
   toProductCardItem,
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
-import type { RelatedListings } from "@/lib/nakuru/related-listings";
 import {
-  SimilarListings,
-  similarCategoryTitle,
-} from "@/components/app/product/SimilarListings";
+  pickSimilarListings,
+  type RelatedListings,
+} from "@/lib/nakuru/related-listings";
+import { SimilarListings } from "@/components/app/product/SimilarListings";
 import { homeCopy } from "@/lib/nakuru/home-i18n";
+import { listingBreadcrumbCategory } from "@/lib/nakuru/listing-breadcrumb";
 
 type Props = {
   productId: string;
@@ -40,20 +41,17 @@ export function ProductDetailShell({
     : null;
 
   return (
-    <div className="app-shell app-shell--detail">
-      <main id="v" className="pd-main">
-        <ProductDetailView
-          productId={productId}
-          initialListing={initialListing}
-          hero={chrome?.hero}
-          header={chrome?.header}
-          seller={chrome?.seller}
-          facts={chrome?.facts}
-          description={chrome?.description}
-          related={chrome?.related}
-        />
-      </main>
-    </div>
+    <ProductDetailView
+      productId={productId}
+      initialListing={initialListing}
+      hero={chrome?.hero}
+      header={chrome?.header}
+      seller={chrome?.seller}
+      facts={chrome?.facts}
+      description={chrome?.description}
+      related={chrome?.related}
+      crumbCategory={chrome?.crumbCategory}
+    />
   );
 }
 
@@ -64,7 +62,6 @@ function chromeFromListing(row: ApiListing, related?: RelatedListings) {
     apiMetaFromRow(row),
   );
   const icon = listingIconKey(detail);
-  const tint = categoryTint(detail.c);
   const containHero = Boolean(
     detail.vendorLogoUrl &&
       detail.gallery[0] &&
@@ -72,6 +69,7 @@ function chromeFromListing(row: ApiListing, related?: RelatedListings) {
   );
   const verified = detail.v === 1;
   return {
+    crumbCategory: listingBreadcrumbCategory(detail),
     hero: (
       <ProductHeroSlide
         title={detail.t}
@@ -83,7 +81,6 @@ function chromeFromListing(row: ApiListing, related?: RelatedListings) {
     header: (
       <ListingHeader
         detail={detail}
-        tint={tint}
         lang={LANG}
         sellerHref="#pd-seller"
       />
@@ -110,23 +107,32 @@ function relatedRails(
   detail: ReturnType<typeof toProductDetail>,
   related?: RelatedListings,
 ) {
-  const fromSeller = (related?.fromSeller ?? []).map(toProductCardItem);
-  const sellerIds = new Set(fromSeller.map((x) => String(x.id)));
-  const similarOnly = (related?.similar ?? [])
-    .map(toProductCardItem)
-    .filter((x) => !sellerIds.has(String(x.id)));
+  const fromSellerRows = related?.fromSeller ?? [];
+  const similarRows = pickSimilarListings(
+    { id: String(detail.id), category: detail.c },
+    related?.similar ?? [],
+    fromSellerRows,
+  );
+  if (!fromSellerRows.length && !similarRows.length) return null;
+  const category = listingCategoryLabel(detail);
   return (
-    <>
+    <div className="pd-related-group">
       <SimilarListings
-        lang={LANG}
-        title={homeCopy("productMoreFromSeller", LANG)}
-        items={fromSeller}
+        title={{
+          en: homeCopy("productMoreFromSeller", "en"),
+          sw: homeCopy("productMoreFromSeller", "sw"),
+        }}
+        href={detail.vendorId ? `/v/${detail.vendorId}` : undefined}
+        items={fromSellerRows.map(toProductCardItem)}
       />
       <SimilarListings
-        lang={LANG}
-        title={similarCategoryTitle(detail, LANG)}
-        items={similarOnly}
+        title={{
+          en: `${homeCopy("productSimilarIn", "en")} ${category}`,
+          sw: `${homeCopy("productSimilarIn", "sw")} ${category}`,
+        }}
+        href={listingBreadcrumbCategory(detail).href}
+        items={similarRows.map(toProductCardItem)}
       />
-    </>
+    </div>
   );
 }

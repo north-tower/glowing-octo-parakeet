@@ -4,6 +4,7 @@ import {
   hubBucketForCategory,
   pickHubHeroListings,
   hubCardBadge,
+  hubListingCardProps,
   isLandingReadyListing,
   rootCategorySlug,
   toHubLandingListing,
@@ -49,6 +50,25 @@ describe("hub landing category mapping", () => {
     expect(card.priceLabel).toBe("KES 12,500");
     expect(card.location).toBe("Milimani");
     expect(card.href).toContain("/app/p/");
+    expect(card.card.sellerVerified).toBe(true);
+  });
+
+  it("carries card data through and localises the price prefix", () => {
+    const row = toHubLandingListing({
+      id: "2",
+      category: "services",
+      listingMode: "services",
+      title: "Kitchen sink repair",
+      emoji: "wrench",
+      imageUrl: "/photos/sink.jpg",
+      price: 1500,
+      vendor: "Fix It",
+      verified: false,
+    });
+    expect(row.location).toBe("");
+    expect(hubListingCardProps(row, "en").pricePrefix).toBe("From");
+    expect(hubListingCardProps(row, "sw").pricePrefix).toBe("Kuanzia");
+    expect(row.card.sellerVerified).toBe(false);
   });
 });
 
@@ -64,6 +84,18 @@ function listing(
     bucket: "vehicles",
     imageUrl: "/photos/car.jpg",
     createdAt: null,
+    card: {
+      id: partial.id,
+      href: `/app/p/${partial.id}`,
+      title: partial.title,
+      price: 1000,
+      currency: "KES",
+      category: { tint: "amber", icon: "car" },
+      seller: "Local seller",
+      sellerVerified: false,
+      location: "Nakuru",
+    },
+    cardPriceSw: {},
     ...partial,
   };
 }

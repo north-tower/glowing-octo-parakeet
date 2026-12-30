@@ -1,6 +1,7 @@
 import { listPublicListings, type PublicListingRow } from "@/lib/server/catalog";
 import {
   RELATED_LISTING_LIMIT,
+  pickSimilarListings,
   type RelatedListings,
 } from "@/lib/nakuru/related-listings";
 import { shouldFetchVendorRelated } from "@/lib/nakuru/vendor-related";
@@ -21,8 +22,11 @@ export async function loadRelatedListings(
       : Promise.resolve([] as PublicListingRow[]),
     listPublicListings(listing.category, {
       excludeId,
-      limit: RELATED_LISTING_LIMIT,
+      limit: RELATED_LISTING_LIMIT * 2,
     }),
   ]);
-  return { fromSeller, similar };
+  return {
+    fromSeller,
+    similar: pickSimilarListings(listing, similar, fromSeller),
+  };
 }

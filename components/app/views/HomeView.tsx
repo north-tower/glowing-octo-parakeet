@@ -23,6 +23,7 @@ import { TrustStrip } from "@/components/app/home/TrustStrip";
 import { CategoryTiles } from "@/components/app/home/CategoryTiles";
 import { ListingRail } from "@/components/app/home/ListingRail";
 import { SellPromoCard } from "@/components/app/home/SellPromoCard";
+import { PosPromoCard } from "@/components/app/home/PosPromoCard";
 import { AssistantPromptRow } from "@/components/app/home/AssistantPromptRow";
 import { MoreToExplore } from "@/components/app/home/MoreToExplore";
 import { ResultsGrid } from "@/components/app/home/ResultsGrid";
@@ -207,12 +208,12 @@ export function HomeView() {
         <ListingRail
           items={freshRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={freshTitle}
         />
       </div>
       <SellPromoCard placement="feed" />
+      <PosPromoCard />
       <div className="home-block">
         <HomeSectionHeader
           titleKey="servicesNearYou"
@@ -229,7 +230,6 @@ export function HomeView() {
         <ListingRail
           items={servicesRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={homeCopy("servicesNearYou", lang)}
         />
@@ -247,7 +247,6 @@ export function HomeView() {
         <ListingRail
           items={verifiedRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={homeCopy("verifiedSellers", lang)}
         />
@@ -268,7 +267,6 @@ export function HomeView() {
         <ListingRail
           items={propertyCarsRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={homeCopy("propertyAndCars", lang)}
         />

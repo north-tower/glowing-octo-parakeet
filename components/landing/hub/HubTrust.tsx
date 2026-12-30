@@ -8,8 +8,8 @@ const ITEMS = [
     icon: ShieldCheck,
     en: "Shop with confidence",
     sw: "Nunua kwa ujasiri",
-    hintEn: "Verified listings and local sellers",
-    hintSw: "Matangazo yaliyothibitishwa na wauzaji wa ndani",
+    hintEn: "Local sellers, with verified badges where checked",
+    hintSw: "Wauzaji wa ndani, na beji zilizothibitishwa pale zilipokaguliwa",
   },
   {
     icon: MapPin,
@@ -37,25 +37,27 @@ const ITEMS = [
 export function HubTrust() {
   return (
     <section className="hh-trust" aria-label="Why NakuruHub">
-      <div className="hh-wrap hh-trust-grid">
-        {ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <article key={item.en} className="hh-trust-item">
-              <span className="hh-trust-icon" aria-hidden>
-                <Icon size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <h3>
-                  <Bi en={item.en} sw={item.sw} />
-                </h3>
-                <p>
-                  <Bi en={item.hintEn} sw={item.hintSw} />
-                </p>
-              </div>
-            </article>
-          );
-        })}
+      <div className="hh-wrap">
+        <div className="hh-trust-grid">
+          {ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <article key={item.en} className="hh-trust-item">
+                <span className="hh-trust-icon" aria-hidden>
+                  <Icon size={18} strokeWidth={1.75} />
+                </span>
+                <div>
+                  <h3>
+                    <Bi en={item.en} sw={item.sw} />
+                  </h3>
+                  <p>
+                    <Bi en={item.hintEn} sw={item.hintSw} />
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

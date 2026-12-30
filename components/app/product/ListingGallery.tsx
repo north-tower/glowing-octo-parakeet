@@ -2,7 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
 import {
   CategoryIcon,
   isCategoryIconKey,
@@ -10,6 +17,7 @@ import {
 } from "@/lib/nakuru/category-icons";
 import {
   IconChevronLeft,
+  IconChevronRight,
   IconHeart,
   IconShare2,
   IconX,
@@ -26,7 +34,6 @@ import {
 type Props = {
   title: string;
   gallery: string[];
-  tint: string;
   icon: CategoryIconKey | string;
   containHero?: boolean;
   lang: LandingLang;
@@ -35,6 +42,7 @@ type Props = {
   onShare: () => void;
   onSave: () => void;
   hero?: ReactNode;
+  wrapRef?: Ref<HTMLDivElement>;
 };
 
 function isIconKey(icon: string): icon is CategoryIconKey {
@@ -44,7 +52,6 @@ function isIconKey(icon: string): icon is CategoryIconKey {
 export function ListingGallery({
   title,
   gallery,
-  tint,
   icon,
   containHero,
   lang,
@@ -53,6 +60,7 @@ export function ListingGallery({
   onShare,
   onSave,
   hero,
+  wrapRef,
 }: Props) {
   const labelId = useId();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -90,9 +98,15 @@ export function ListingGallery({
   const count = gallery.length;
   const src = (i: number) => gallery[i];
   const showPhoto = (i: number) => Boolean(src(i) && !failed[i]);
+  const step = (delta: number) => {
+    const node = scrollerRef.current;
+    if (!node) return;
+    const next = Math.max(0, Math.min(count - 1, index + delta));
+    node.scrollTo({ left: next * node.clientWidth });
+  };
 
   return (
-    <div className={`pd-gallery-wrap pd-gallery-wrap--${tint}`}>
+    <div className="pd-gallery-wrap" ref={wrapRef}>
       <div
         className="pd-gallery-scrim"
         aria-hidden
@@ -177,6 +191,29 @@ export function ListingGallery({
           </button>
         </div>
       </div>
+
+      {count > 1 ? (
+        <>
+          <button
+            type="button"
+            className="pd-icon-btn pd-gallery-step pd-gallery-step--prev"
+            aria-label={homeCopy("productPrevPhoto", lang)}
+            disabled={index <= 0}
+            onClick={() => step(-1)}
+          >
+            <IconChevronLeft size={22} />
+          </button>
+          <button
+            type="button"
+            className="pd-icon-btn pd-gallery-step pd-gallery-step--next"
+            aria-label={homeCopy("productNextPhoto", lang)}
+            disabled={index >= count - 1}
+            onClick={() => step(1)}
+          >
+            <IconChevronRight size={22} />
+          </button>
+        </>
+      ) : null}
 
       {count > 1 ? (
         <span className="pd-gallery-pill" aria-live="polite">

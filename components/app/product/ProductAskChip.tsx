@@ -14,8 +14,9 @@ type Props = {
 export function ProductAskChip({ lang, productId, listingTitle }: Props) {
   const { openAssistant } = useAssistantUi();
   return (
-    <div className="assistant-entry-row">
+    <div className="assistant-entry-row pd-cta-ask">
       <AssistantEntryChip
+        className="hh-btn hh-btn-ghost"
         label={homeCopy("assistantEntryProduct", lang)}
         onClick={() =>
           openAssistant({

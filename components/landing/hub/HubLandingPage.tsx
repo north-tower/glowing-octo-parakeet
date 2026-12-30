@@ -4,6 +4,7 @@ import { LandingLangProvider } from "@/components/landing/LandingLangContext";
 import { Bi } from "@/components/landing/Bi";
 import { HubCategories } from "@/components/landing/hub/HubCategories";
 import { HubCta } from "@/components/landing/hub/HubCta";
+import { HubNeighbourhoods } from "@/components/landing/hub/HubNeighbourhoods";
 import { HubExplore } from "@/components/landing/hub/HubExplore";
 import { HubFooter } from "@/components/landing/hub/HubFooter";
 import { HubHeader } from "@/components/landing/hub/HubHeader";
@@ -31,6 +32,7 @@ export function HubLandingPage({ listings }: Props) {
         <main id="main-content">
           <HubHero featured={featured} />
           <HubCategories />
+          <HubNeighbourhoods />
           <HubTrust />
           <HubExplore listings={listings} />
           <HubCta />

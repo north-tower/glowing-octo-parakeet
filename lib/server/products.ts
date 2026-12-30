@@ -239,6 +239,20 @@ export async function listVendorProducts(
   return r.rows;
 }
 
+export async function listVendorProductsByVendorId(
+  vendorId: string,
+): Promise<VendorProductRow[]> {
+  const r = await db.q<VendorProductRow>(
+    `select p.id, p.category, p.title, p.emoji, p.price_kes::int price, p.stock, p.active
+     from products p
+     where p.vendor_id = $1
+     order by p.created_at desc
+     limit 200`,
+    [vendorId],
+  );
+  return r.rows;
+}
+
 export type ProductUpdateInput = {
   title?: string;
   category?: string;
@@ -341,4 +355,109 @@ export async function updateProduct(
   }
 
   await audit("product_update", ownerId, ip, { product: productId });
+}
+
+export async function updateProductForVendor(
+  vendorId: string,
+  productId: string,
+  data: ProductUpdateInput,
+  actorId: string,
+  ip: string | null,
+): Promise<void> {
+  const cur = await db.q<{ category: string; vendor_id: string }>(
+    `select p.category, p.vendor_id
+     from products p
+     where p.id = $1 and p.vendor_id = $2`,
+    [productId, vendorId],
+  );
+  const row = cur.rows[0];
+  if (!row) {
+    throw new ProductError(404, "not_found");
+  }
+
+  const set: string[] = [];
+  const vals: unknown[] = [productId, vendorId];
+
+  const add = (col: string, val: unknown) => {
+    vals.push(val);
+    set.push(`${col} = $${vals.length}`);
+  };
+
+  let effectiveListingMode: string | null = null;
+
+  if (data.category !== undefined && data.category !== row.category) {
+    const dir = await getCategoryBySlug(data.category);
+    if (!dir || !dir.visible) {
+      throw new ProductError(400, "bad_request");
+    }
+    try {
+      await assertCategoryIsListableLeaf(data.category);
+    } catch (err) {
+      if (err instanceof CategoryTreeError) {
+        throw new ProductError(err.status, err.code);
+      }
+      throw err;
+    }
+    const vendor = (
+      await db.q<ApprovedVendor>(
+        `select id, area, categories
+         from vendors
+         where id = $1 and status = 'approved'
+         limit 1`,
+        [vendorId],
+      )
+    ).rows[0];
+    if (
+      !vendor ||
+      !(await vendorMayUseProductCategory(vendor.categories, data.category))
+    ) {
+      throw new ProductError(400, "bad_request");
+    }
+    effectiveListingMode = dir.listing_mode;
+    add("category", data.category);
+    if (dir.listing_mode !== "shop") {
+      add("stock", null);
+    }
+  }
+
+  if (data.title !== undefined) add("title", data.title);
+  if (data.price !== undefined) add("price_kes", data.price);
+  if (data.stock !== undefined) {
+    let mode = effectiveListingMode;
+    if (mode === null) {
+      const effectiveCat =
+        data.category !== undefined ? data.category : row.category;
+      const dir = await getCategoryBySlug(effectiveCat);
+      if (!dir) {
+        throw new ProductError(400, "bad_request");
+      }
+      mode = dir.listing_mode;
+    }
+    if (mode === "shop") {
+      add("stock", data.stock);
+    }
+  }
+  if (data.active !== undefined) add("active", data.active);
+
+  if (!set.length) {
+    throw new ProductError(400, "bad_request");
+  }
+
+  const r = await db.q<{ id: string }>(
+    `update products
+     set ${set.join(", ")}
+     where id = $1 and vendor_id = $2
+     returning id`,
+    vals,
+  );
+
+  if (!r.rowCount) {
+    throw new ProductError(404, "not_found");
+  }
+
+  await audit("admin_listing_update", actorId, ip, {
+    vendor: vendorId,
+    product: productId,
+    active: data.active,
+  });
 }

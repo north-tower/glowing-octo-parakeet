@@ -28,7 +28,7 @@ import {
   type ApiListing,
 } from "@/lib/nakuru/listings-map";
 import {
-  categoryTint,
+  listingCategoryLabel,
   listingDisplayPrice,
   toProductDetail,
 } from "@/lib/nakuru/listing-detail";
@@ -37,7 +37,11 @@ import { listingModeOf } from "@/lib/nakuru/listing-mode";
 import type { Listing } from "@/lib/nakuru/types";
 import { useListingAct } from "@/lib/nakuru/use-listing-act";
 import { recordProductOpen } from "@/lib/nakuru/pwa-engage";
-import { usePwaInstall } from "@/components/app/pwa/InstallProvider";
+import { useLandingLang } from "@/components/landing/LandingLangContext";
+import { ProductBreadcrumbs } from "@/components/app/product/ProductBreadcrumbs";
+import { ProductTopBar } from "@/components/app/product/ProductTopBar";
+import type { BreadcrumbCategory } from "@/lib/nakuru/listing-breadcrumb";
+import { appCategoryHref } from "@/lib/nakuru/app-nav-href";
 import { useNakuruApp } from "@/components/app/AppProvider";
 import { ListingGallery } from "@/components/app/product/ListingGallery";
 import { ListingQuickActions } from "@/components/app/product/ListingQuickActions";
@@ -73,6 +77,7 @@ type Props = {
   facts?: ReactNode;
   description?: ReactNode;
   related?: ReactNode;
+  crumbCategory?: BreadcrumbCategory;
 };
 
 export function ProductDetailView({
@@ -84,14 +89,16 @@ export function ProductDetailView({
   facts,
   description,
   related,
+  crumbCategory,
 }: Props) {
   const router = useRouter();
-  const { lang } = usePwaInstall();
+  const { lang } = useLandingLang();
   const { state, dispatch, toast } = useNakuruApp();
   const { onAct, serviceInquiryEnabled, inquiryModal } = useListingAct();
   const live = isLiveCatalogEnabled();
   const { saved, toggle: toggleSaved } = useSavedListing(productId);
 
+  const [loadError, setLoadError] = useState(false);
   const [rawListing, setRawListing] = useState<Listing | null | undefined>(
     () => {
       if (initialListing) return toProductCardItem(initialListing);
@@ -105,6 +112,7 @@ export function ProductDetailView({
   const [goCart, setGoCart] = useState(false);
   const [localQty, setLocalQty] = useState(1);
   const messageRef = useRef<HTMLDivElement>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
   const backHref = appHrefForDetailNavTab();
 
   const load = useCallback(async () => {
@@ -117,6 +125,7 @@ export function ProductDetailView({
 
     if (!live) {
       setRawListing(null);
+      setLoadError(false);
       return;
     }
 
@@ -129,9 +138,11 @@ export function ProductDetailView({
       syncLiveListings([item]);
       setRawListing(item);
       setApiMeta(apiMetaFromRow(row));
+      setLoadError(false);
     } catch {
       setRawListing(null);
       setApiMeta(null);
+      setLoadError(true);
     }
   }, [initialListing, live, productId]);
 
@@ -195,6 +206,10 @@ export function ProductDetailView({
     }
   };
 
+  const openMessage = () => {
+    messageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const requestViewing = () => {
     if (!detail) return;
     if (live) {
@@ -239,9 +254,12 @@ export function ProductDetailView({
       return;
     }
 
-    if (detailMode === "property" || detailMode === "cars") {
+    if (detailMode === "property") {
       requestViewing();
+      return;
     }
+
+    openMessage();
   };
 
   if (rawListing === undefined) {
@@ -250,18 +268,40 @@ export function ProductDetailView({
 
   if (!detail) {
     return (
-      <div className="pd">
+      <div className="hh-wrap pd-state">
         <div className="pd-inner">
           <Link href="/app" className="pd-back-inline">
             <IconChevronLeft size={20} />
             {homeCopy("productBack", lang)}
           </Link>
           <div className="card pd-card">
-            <p className="t">{homeCopy("productNotFoundTitle", lang)}</p>
-            <p className="m">{homeCopy("productNotFoundBody", lang)}</p>
-            <Link href="/app" className="btn o full" style={{ marginTop: 12 }}>
-              {homeCopy("productBrowse", lang)}
-            </Link>
+            <p className="t">
+              {homeCopy(
+                loadError ? "productLoadError" : "productNotFoundTitle",
+                lang,
+              )}
+            </p>
+            {loadError ? null : (
+              <p className="m">{homeCopy("productNotFoundBody", lang)}</p>
+            )}
+            {loadError ? (
+              <button
+                type="button"
+                className="hh-btn hh-btn-dark full"
+                style={{ marginTop: 12 }}
+                onClick={() => {
+                  setRawListing(undefined);
+                  setLoadError(false);
+                  void load();
+                }}
+              >
+                {homeCopy("productRetry", lang)}
+              </button>
+            ) : (
+              <Link href="/app" className="hh-btn hh-btn-dark full" style={{ marginTop: 12 }}>
+                {homeCopy("productBrowse", lang)}
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -272,7 +312,12 @@ export function ProductDetailView({
   const mode = listingModeOf(detail);
   const layout = listingLayoutOf(mode);
   const icon = listingIconKey(detail);
-  const tint = categoryTint(detail.c);
+  const categoryLabel = listingCategoryLabel(detail);
+  const breadcrumb = crumbCategory ?? {
+    en: categoryLabel,
+    sw: categoryLabel,
+    href: appCategoryHref({ cat: detail.c }),
+  };
   const serviceHeld =
     live && mode === "services" && !serviceInquiryEnabled;
   const shopBlock = mode === "shop" && isOutsideArea(state.area);
@@ -294,7 +339,7 @@ export function ProductDetailView({
     if (addedPulse) primaryLabel = `${homeCopy("addedToCart", lang)} ✓`;
     else if (goCart || inCart > 0) primaryLabel = homeCopy("productGoToCart", lang);
     else primaryLabel = homeCopy("addToCart", lang);
-  } else if (mode === "property" || mode === "cars") {
+  } else if (layout.primaryCta === "requestViewing") {
     primaryLabel = homeCopy("productRequestViewing", lang);
   } else if (mode === "services") {
     primaryLabel = serviceHeld
@@ -302,17 +347,29 @@ export function ProductDetailView({
       : homeCopy("productRequestQuote", lang);
   }
 
-  const openMessage = () => {
-    messageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <>
+      <ProductTopBar
+        lang={lang}
+        title={detail.t}
+        backHref={backHref}
+        saved={saved}
+        onSave={toggleSaved}
+        galleryRef={galleryRef}
+      />
+      <ProductBreadcrumbs
+        lang={lang}
+        title={detail.t}
+        category={breadcrumb}
+        saved={saved}
+        onShare={() => void handleShare()}
+        onSave={toggleSaved}
+      />
       <article className="pd">
         <ListingGallery
+          wrapRef={galleryRef}
           title={detail.t}
           gallery={detail.gallery}
-          tint={tint}
           icon={icon}
           containHero={containHero}
           lang={lang}
@@ -323,14 +380,21 @@ export function ProductDetailView({
           hero={hero}
         />
 
-        <div className="pd-inner">
+        <div className="pd-col-aside">
           {header}
-
           <ListingQuickActions
             lang={lang}
             callHref={callHref}
             whatsappHref={whatsappHref}
             onMessage={openMessage}
+            primaryLabel={primaryLabel}
+            onPrimary={handlePrimary}
+            primaryDisabled={serviceHeld || (mode === "shop" && shopBlock)}
+            primaryTitle={
+              shopBlock ? homeCopy("productOutsideZone", lang) : undefined
+            }
+            primaryDone={addedPulse}
+            showMessageSecondary={layout.primaryCta !== "messageSeller"}
             askSlot={
               <ProductAskChip
                 lang={lang}
@@ -339,10 +403,17 @@ export function ProductDetailView({
               />
             }
           />
-
+          {shopBlock ? (
+            <p className="pd-zone-hint m" role="status">
+              {homeCopy("productOutsideZone", lang)}
+            </p>
+          ) : null}
           {seller}
-          {facts}
+        </div>
+
+        <div className="pd-inner pd-col-main">
           {description}
+          {facts}
           <ListingTypeSections
             lang={lang}
             layout={layout}
@@ -368,8 +439,6 @@ export function ProductDetailView({
             verified={verified}
             messageRef={messageRef}
           />
-
-          {related}
         </div>
 
         <StickyActionBar
@@ -380,13 +449,9 @@ export function ProductDetailView({
           done={addedPulse}
           onCta={handlePrimary}
         />
-        {shopBlock ? (
-          <p className="pd-zone-hint m" role="status">
-            {homeCopy("productOutsideZone", lang)}
-          </p>
-        ) : null}
         <span className="sr-only">{listingDisplayPrice(detail)}</span>
       </article>
+      {related}
       {inquiryModal}
     </>
   );

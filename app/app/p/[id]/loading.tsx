@@ -1,5 +1,5 @@
-import { ProductDetailShellLoading } from "@/components/app/loading/LoadingUi";
+import { ProductDetailSkeleton } from "@/components/app/loading/LoadingUi";
 
 export default function ListingLoading() {
-  return <ProductDetailShellLoading />;
+  return <ProductDetailSkeleton />;
 }

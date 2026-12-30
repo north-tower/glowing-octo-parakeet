@@ -8,23 +8,15 @@ import { persistDetailNavTab } from "@/lib/nakuru/detail-nav-tab";
 type Props = {
   href: string;
   className?: string;
-  ariaLabel: string;
   id: number | string;
   children: ReactNode;
 };
 
-export function ListingCardTrackLink({
-  href,
-  className,
-  ariaLabel,
-  id,
-  children,
-}: Props) {
+export function ListingCardTrackLink({ href, className, id, children }: Props) {
   return (
     <Link
       href={href}
       className={className}
-      aria-label={ariaLabel}
       onClick={() => {
         persistDetailNavTab("home");
         recordProductOpen(id);

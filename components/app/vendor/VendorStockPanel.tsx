@@ -1,7 +1,7 @@
 "use client";
 
 import { CardRowsSkeleton } from "@/components/app/loading/LoadingUi";
-import { apiFetch, ApiError } from "@/lib/nakuru/api";
+import { apiFetch, ApiError, type JsonFetch } from "@/lib/nakuru/api";
 import type { DirectoryCategory } from "@/lib/nakuru/data/category-directory";
 import type { ListingMode } from "@/lib/nakuru/types";
 import { useCategories } from "@/lib/nakuru/use-categories";
@@ -32,12 +32,20 @@ type Props = {
   toast: (msg: string) => void;
   reloadToken?: number;
   onCountChange?: (count: number) => void;
+  fetchFn?: JsonFetch;
+  listPath?: string;
+  updatePath?: (id: string) => string;
+  updateMethod?: "POST" | "PATCH";
 };
 
 export function VendorStockPanel({
   toast,
   reloadToken = 0,
   onCountChange,
+  fetchFn = apiFetch,
+  listPath = "/api/vendor/products",
+  updatePath = (id: string) => `/api/products/${id}/update`,
+  updateMethod = "POST",
 }: Props) {
   const { rows: directoryRows } = useCategories();
   const [listings, setListings] = useState<VendorProductRow[] | null>(null);
@@ -50,7 +58,7 @@ export function VendorStockPanel({
 
   const loadListings = useCallback(async () => {
     try {
-      const data = await apiFetch<VendorProductRow[]>("/api/vendor/products");
+      const data = await fetchFn<VendorProductRow[]>(listPath);
       setListings(data);
       setListError(false);
       onCountChange?.(data.length);
@@ -58,7 +66,7 @@ export function VendorStockPanel({
       setListError(true);
       setListings([]);
     }
-  }, [onCountChange]);
+  }, [fetchFn, listPath, onCountChange]);
 
   useEffect(() => {
     void loadListings();
@@ -108,8 +116,8 @@ export function VendorStockPanel({
 
     setEditBusy(true);
     try {
-      await apiFetch(`/api/products/${row.id}/update`, {
-        method: "POST",
+      await fetchFn(updatePath(row.id), {
+        method: updateMethod,
         body: JSON.stringify(payload),
       });
       toast("Listing updated.");
@@ -132,8 +140,8 @@ export function VendorStockPanel({
 
     setEditBusy(true);
     try {
-      await apiFetch(`/api/products/${row.id}/update`, {
-        method: "POST",
+      await fetchFn(updatePath(row.id), {
+        method: updateMethod,
         body: JSON.stringify({ active: false }),
       });
       toast("Listing hidden from buyers.");

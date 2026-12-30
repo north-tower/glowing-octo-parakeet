@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import NakuruAppBody from "@/app/app/NakuruAppBody";
 import { AppProvider } from "@/components/app/AppProvider";
+import { AppListingSaveProvider } from "@/components/app/listing/AppListingSaveProvider";
 import { defaultShareImages, SITE_NAME } from "@/lib/seo/site";
 
 const APP_TITLE = "Browse shops, homes, cars & services in Nakuru";
@@ -48,7 +49,9 @@ export default function NakuruAppLayout({
         }}
       />
       <Suspense fallback={null}>
-        <AppProvider>{children}</AppProvider>
+        <AppProvider>
+          <AppListingSaveProvider>{children}</AppListingSaveProvider>
+        </AppProvider>
       </Suspense>
     </NakuruAppBody>
   );

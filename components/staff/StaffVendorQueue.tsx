@@ -6,6 +6,8 @@ import {
   getStaffAccessToken,
 } from "@/lib/nakuru/staff-auth";
 import { staffFetch, type StaffVendorRow } from "@/lib/nakuru/staff-api";
+import { useStaffSession } from "@/components/staff/StaffSessionContext";
+import Link from "next/link";
 import { CardRowsSkeleton } from "@/components/app/loading/LoadingUi";
 import { useCallback, useEffect, useState } from "react";
 
@@ -27,6 +29,8 @@ function formatWhen(iso: string): string {
 }
 
 export function StaffVendorQueue({ onSessionLost }: Props) {
+  const { me } = useStaffSession();
+  const canOpenWorkspace = me.role === "admin";
   const [status, setStatus] = useState<StatusFilter>("pending");
   const [rows, setRows] = useState<StaffVendorRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -157,6 +161,7 @@ export function StaffVendorQueue({ onSessionLost }: Props) {
             onReject={() => void act(v.id, "reject")}
             onVerify={() => void act(v.id, "verify")}
             formatWhen={formatWhen}
+            canOpenWorkspace={canOpenWorkspace}
           />
         ))
       )}
@@ -171,6 +176,7 @@ function VendorQueueCard({
   onReject,
   onVerify,
   formatWhen,
+  canOpenWorkspace,
 }: {
   v: StaffVendorRow;
   busy: boolean;
@@ -178,6 +184,7 @@ function VendorQueueCard({
   onReject: () => void;
   onVerify: () => void;
   formatWhen: (iso: string) => string;
+  canOpenWorkspace: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -253,6 +260,11 @@ function VendorQueueCard({
         ) : null}
         {v.status === "rejected" ? (
           <span className="m">Rejected — no actions</span>
+        ) : null}
+        {canOpenWorkspace && v.status === "approved" ? (
+          <Link href={`/staff/vendors/${v.id}`} className="btn s o">
+            Open workspace
+          </Link>
         ) : null}
       </div>
         </div>

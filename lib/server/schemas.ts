@@ -147,6 +147,30 @@ export const vendorMinePatch = z
 /** @deprecated use vendorMinePatch */
 export const vendorAreaPatch = vendorMinePatch;
 
+export const adminVendorPatch = z
+  .object({
+    name: z.string().trim().min(2).max(60).optional(),
+    area: z.enum(NAKURU_AREA_KEYS).optional(),
+    bannerImageDataUrl: imageDataUrl.optional(),
+    whatsapp: z.union([phone, z.literal(""), z.null()]).optional(),
+  })
+  .strict()
+  .refine(
+    (d) =>
+      d.area !== undefined ||
+      d.bannerImageDataUrl !== undefined ||
+      d.whatsapp !== undefined ||
+      d.name !== undefined,
+    { message: "bad_request" },
+  );
+
+export const vendorRecommendationNew = z
+  .object({
+    body: z.string().trim().min(1).max(4000),
+    productId: uuid.optional(),
+  })
+  .strict();
+
 export const vendorOrderAction = z
   .object({
     orderId: uuid,

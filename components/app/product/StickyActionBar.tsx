@@ -35,7 +35,7 @@ export function StickyActionBar({
       </div>
       <button
         type="button"
-        className={`btn pd-bar-cta${done ? " pc-add--done" : ""}`}
+        className={`hh-btn hh-btn-dark pd-bar-cta${done ? " is-done" : ""}`}
         disabled={disabled}
         title={title}
         onClick={onCta}

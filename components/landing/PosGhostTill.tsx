@@ -85,7 +85,7 @@ export function PosGhostTill() {
   }
 
   return (
-    <div className="ghost-till">
+    <div className="ghost-till" id="sample-till">
       <p className="ghost-till-kicker">
         <Bi en="Sample counter — not the live till" sw="Kaunta ya mfano — si till halisi" />
       </p>

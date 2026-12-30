@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch, ApiError } from "@/lib/nakuru/api";
+import { apiFetch, ApiError, type JsonFetch } from "@/lib/nakuru/api";
 import { MAX_IMAGE_BYTES } from "@/lib/nakuru/data/constants";
 import { useRef, useState } from "react";
 
@@ -13,6 +13,8 @@ type Props = {
   disabled?: boolean;
   toast: (msg: string) => void;
   onUploaded: (bannerUrl: string) => void;
+  fetchFn?: JsonFetch;
+  patchPath?: string;
 };
 
 function cropToBannerDataUrl(im: HTMLImageElement): string {
@@ -47,6 +49,8 @@ export function ShopBannerUpload({
   disabled,
   toast,
   onUploaded,
+  fetchFn = apiFetch,
+  patchPath = "/api/vendors/mine",
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -76,12 +80,20 @@ export function ShopBannerUpload({
         return;
       }
       setBusy(true);
-      void apiFetch<{ banner_url: string }>("/api/vendors/mine", {
+      void fetchFn<{
+        banner_url?: string;
+        vendor?: { banner_url: string | null };
+      }>(patchPath, {
         method: "PATCH",
         body: JSON.stringify({ bannerImageDataUrl: dataUrl }),
       })
         .then((res) => {
-          onUploaded(res.banner_url);
+          const next = res.banner_url ?? res.vendor?.banner_url;
+          if (!next) {
+            toast("Could not upload banner. Try again shortly.");
+            return;
+          }
+          onUploaded(next);
           toast("Shop banner updated");
         })
         .catch((err) => {

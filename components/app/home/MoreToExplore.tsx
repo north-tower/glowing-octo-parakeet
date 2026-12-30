@@ -112,7 +112,7 @@ export function MoreToExplore({
           {slice.map((item, i) => (
             <ListingCard
               key={String(item.id)}
-              {...listingToCardProps(item, lang, zoneLabel)}
+              {...listingToCardProps(item, lang)}
               lang={lang}
               variant="grid"
               priorityImage={false}

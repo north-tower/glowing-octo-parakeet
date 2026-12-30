@@ -1,0 +1,10 @@
+---
+description: Never use Playwright for tests, screenshots, or browser verification
+alwaysApply: true
+---
+
+# No Playwright
+
+Do not install, invoke, or depend on Playwright (`npx playwright`, `@playwright/test`, `playwright screenshot`, browser downloads, or Playwright config).
+
+Verify UI in the live app with Cursor browser / Computer Use tools, or with curl and existing project tests. Never add Playwright as a workaround.

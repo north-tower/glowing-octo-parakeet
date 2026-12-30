@@ -85,6 +85,14 @@ export type HomeCopyKey =
   | "vendorCardSub"
   | "vendorCardCta"
   | "vendorCardDismissAria"
+  | "posPromoTitle"
+  | "posPromoSub"
+  | "posPromoCta"
+  | "posPromoDismissAria"
+  | "shopPosTitle"
+  | "shopPosSub"
+  | "shopPosTry"
+  | "shopPosHow"
   | "popularRightNow"
   | "browseByType"
   | "browseByTypeHint"
@@ -121,6 +129,8 @@ export type HomeCopyKey =
   | "productNotFoundTitle"
   | "productNotFoundBody"
   | "productBrowse"
+  | "productLoadError"
+  | "productRetry"
   | "productShare"
   | "productShareCopied"
   | "productShareAria"
@@ -176,6 +186,11 @@ export type HomeCopyKey =
   | "productWalkInTitle"
   | "productLightboxClose"
   | "productSimilarIn"
+  | "productSave"
+  | "productBreadcrumbAria"
+  | "productTopBarAria"
+  | "productPrevPhoto"
+  | "productNextPhoto"
   | "productSaveAria"
   | "productUnsaveAria"
   | "productPricePerMonth"
@@ -275,6 +290,7 @@ export type HomeCopyKey =
   | "accApplicationStatus"
   | "accApplyAgain"
   | "accSell"
+  | "accPos"
   | "accMyOrders"
   | "accShopAfterApproval"
   | "accGetVerifiedTitle"
@@ -389,6 +405,8 @@ export type HomeCopyKey =
   | "featuredFirst"
   | "viewDetails"
   | "saveListingAria"
+  | "cardSaveAria"
+  | "cardUnsaveAria"
   | "waSeller"
   | "waSellerMissing"
   | "commentsTitle"
@@ -400,6 +418,7 @@ export type HomeCopyKey =
   | "commentsLoading"
   | "commentsPostError"
   | "commentsLoadError"
+  | "commentsRetry"
   | "commentsForbidden"
   | "commentsRateLimited"
   | "commentsNotFound"
@@ -657,6 +676,23 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
     en: "Dismiss seller invite",
     sw: "Funga mwaliko wa kuuza",
   },
+  posPromoTitle: { en: "NakuruHub POS", sw: "NakuruHub POS" },
+  posPromoSub: {
+    en: "Till for the counter — cash, M-Pesa, credit. Separate from this marketplace.",
+    sw: "Kaunta — pesa, M-Pesa, deni. Bidhaa tofauti na soko hili.",
+  },
+  posPromoCta: { en: "See NakuruHub POS", sw: "Tazama NakuruHub POS" },
+  posPromoDismissAria: {
+    en: "Dismiss NakuruHub POS",
+    sw: "Funga NakuruHub POS",
+  },
+  shopPosTitle: { en: "Need a till?", sw: "Unahitaji kaunta?" },
+  shopPosSub: {
+    en: "NakuruHub POS is a separate product. It does not sync this stock.",
+    sw: "NakuruHub POS ni bidhaa tofauti. Haunganishi stock hii.",
+  },
+  shopPosTry: { en: "Try the till", sw: "Jaribu kaunta" },
+  shopPosHow: { en: "How it works", sw: "Jinsi inavyofanya kazi" },
   popularRightNow: { en: "Popular right now", sw: "Maarufu sasa hivi" },
   browseByType: { en: "Browse by type", sw: "Vinjari kwa aina" },
   browseByTypeHint: {
@@ -735,6 +771,11 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
     sw: "Labda limekwisha au kiungo ni cha zamani.",
   },
   productBrowse: { en: "Browse marketplace", sw: "Vinjari soko" },
+  productLoadError: {
+    en: "Couldn’t load this listing.",
+    sw: "Imeshindwa kupakia tangazo hili.",
+  },
+  productRetry: { en: "Try again", sw: "Jaribu tena" },
   productShare: { en: "Share", sw: "Shiriki" },
   productShareCopied: { en: "Link copied", sw: "Kiungo kimenakiliwa" },
   productShareAria: { en: "Share this listing", sw: "Shiriki tangazo hili" },
@@ -832,6 +873,11 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
   productWalkInTitle: { en: "Walk-in address / hours", sw: "Ofisi na saa" },
   productLightboxClose: { en: "Close photos", sw: "Funga picha" },
   productSimilarIn: { en: "Similar in", sw: "Zinazofanana katika" },
+  productSave: { en: "Save", sw: "Hifadhi" },
+  productBreadcrumbAria: { en: "Breadcrumb", sw: "Njia ya kurasa" },
+  productTopBarAria: { en: "Listing navigation", sw: "Urambazaji wa tangazo" },
+  productPrevPhoto: { en: "Previous photo", sw: "Picha iliyotangulia" },
+  productNextPhoto: { en: "Next photo", sw: "Picha inayofuata" },
   productSaveAria: { en: "Save listing", sw: "Hifadhi tangazo" },
   productUnsaveAria: { en: "Remove from saved", sw: "Ondoa kwenye vilivyohifadhiwa" },
   productPricePerMonth: { en: "/ month", sw: "/ mwezi" },
@@ -1003,6 +1049,7 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
   accApplicationStatus: { en: "Application status", sw: "Hali ya ombi" },
   accApplyAgain: { en: "Apply again", sw: "Omba tena" },
   accSell: { en: "Sell on NakuruHub", sw: "Uza kwenye NakuruHub" },
+  accPos: { en: "NakuruHub POS", sw: "NakuruHub POS" },
   accSellPromoSub: {
     en: "List products, property, or services.",
     sw: "Orodhesha bidhaa, mali, au huduma.",
@@ -1236,6 +1283,11 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
   featuredFirst: { en: "Featured first", sw: "Maarufu kwanza" },
   viewDetails: { en: "View details", sw: "Tazama maelezo" },
   saveListingAria: { en: "Save listing", sw: "Hifadhi tangazo" },
+  cardSaveAria: { en: "Save {name}", sw: "Hifadhi {name}" },
+  cardUnsaveAria: {
+    en: "Remove {name} from saved",
+    sw: "Ondoa {name} kwenye vilivyohifadhiwa",
+  },
   waSeller: { en: "WhatsApp seller", sw: "WhatsApp muuzaji" },
   waSellerMissing: {
     en: "Seller has not added WhatsApp yet.",
@@ -1259,6 +1311,7 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
     en: "Couldn’t load comments.",
     sw: "Imeshindwa kupakia maoni.",
   },
+  commentsRetry: { en: "Try again", sw: "Jaribu tena" },
   commentsForbidden: {
     en: "You can’t do that.",
     sw: "Huwezi kufanya hivyo.",

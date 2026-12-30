@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch, ApiError } from "@/lib/nakuru/api";
+import { apiFetch, ApiError, type JsonFetch } from "@/lib/nakuru/api";
 import { MAX_IMAGE_BYTES } from "@/lib/nakuru/data/constants";
 import { resizeImageFile } from "@/lib/nakuru/resize-image";
 import type { ListingMode } from "@/lib/nakuru/types";
@@ -42,6 +42,8 @@ type Props = {
   shopArea: string | null;
   toast: (msg: string) => void;
   onPublished?: () => void;
+  fetchFn?: JsonFetch;
+  createPath?: string;
 };
 
 const PHOTO_SLOTS = 4;
@@ -52,6 +54,8 @@ export function VendorProductForm({
   shopArea,
   toast,
   onPublished,
+  fetchFn = apiFetch,
+  createPath = "/api/products",
 }: Props) {
   const { rows: directoryRows, upsertRow } = useCategories();
   const mainCategories = useMemo(
@@ -276,7 +280,7 @@ export function VendorProductForm({
 
     setBusy(true);
     try {
-      await apiFetch("/api/products", {
+      await fetchFn(createPath, {
         method: "POST",
         body: JSON.stringify(body),
       });

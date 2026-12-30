@@ -15,7 +15,6 @@ import { IconMapPin } from "@/components/app/icons/LineIcons";
 
 type Props = {
   detail: ProductDetail;
-  tint: string;
   lang: LandingLang;
   sellerHref?: string;
   onOpenSeller?: () => void;
@@ -23,7 +22,6 @@ type Props = {
 
 export function ListingHeader({
   detail,
-  tint,
   lang,
   sellerHref = "#pd-seller",
   onOpenSeller,
@@ -40,7 +38,7 @@ export function ListingHeader({
   return (
     <div className="pd-head">
       <nav className="pd-crumb" aria-label="Category">
-        <Link href={categoryHref} className={`pd-chip pd-chip--${tint}`}>
+        <Link href={categoryHref} className="pd-chip">
           {categoryName}
         </Link>
       </nav>
