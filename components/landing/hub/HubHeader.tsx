@@ -79,7 +79,7 @@ export function HubHeader({
               <strong>
                 nakuru<span>hub</span>
               </strong>
-              <em>{BRAND_TAGLINE}</em>
+              <em className="hh-brand-tagline">{BRAND_TAGLINE}</em>
             </span>
           </Link>
           <nav className={open ? "hh-nav is-open" : "hh-nav"} aria-label="Site">

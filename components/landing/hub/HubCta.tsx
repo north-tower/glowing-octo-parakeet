@@ -75,11 +75,10 @@ export function HubCta() {
             <ul className="hh-cta-points">
               <li>
                 <Check size={14} strokeWidth={2} aria-hidden />
-                <Bi en="Free to join listing" sw="Kujiunga ni bure" />
-              </li>
-              <li>
-                <Check size={14} strokeWidth={2} aria-hidden />
-                <Bi en="Local customers waiting" sw="Wanunuzi wa ndani wanasubiri" />
+                <Bi
+                  en="Free to join and list"
+                  sw="Kujiunga na kuorodhesha ni bure"
+                />
               </li>
             </ul>
           </div>
