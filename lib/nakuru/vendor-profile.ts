@@ -56,7 +56,8 @@ export type AccountRowIcon =
   | "heart"
   | "lifebuoy"
   | "clipboard"
-  | "map";
+  | "map"
+  | "wallet";
 
 export type AccountMenuRow = {
   icon: AccountRowIcon;
@@ -71,7 +72,8 @@ export type AccountMenuRow = {
     | "accApplyAgain"
     | "accSell"
     | "accMyOrders"
-    | "accAddresses";
+    | "accAddresses"
+    | "accPos";
   disabled?: boolean;
   disabledReasonKey?: "accShopAfterApproval";
   section: "selling" | "shopping";
@@ -97,6 +99,23 @@ function signedInShoppingTail(): AccountMenuRow[] {
   ];
 }
 
+const POS_SELLING_ROW: AccountMenuRow = {
+  icon: "wallet",
+  actionId: "acc:pos",
+  labelKey: "accPos",
+  section: "selling",
+};
+
+function withPosSellingRow(
+  rows: AccountMenuRow[],
+  signedIn: boolean,
+): AccountMenuRow[] {
+  if (!signedIn) return rows;
+  const selling = rows.filter((r) => r.section === "selling");
+  const rest = rows.filter((r) => r.section !== "selling");
+  return [...selling, POS_SELLING_ROW, ...rest];
+}
+
 /** Account tab list items — differs for shoppers vs vendor lifecycle. */
 export function accountMenuRows(
   profile: VendorAccountSummary | null,
@@ -105,7 +124,7 @@ export function accountMenuRows(
   const tail = signedIn ? signedInShoppingTail() : [];
 
   if (profile?.status === "approved") {
-    return [
+    return withPosSellingRow([
       {
         icon: "store",
         actionId: "acc:vendor",
@@ -119,78 +138,92 @@ export function accountMenuRows(
         section: "shopping",
       },
       ...tail,
-    ];
+    ],
+      signedIn,
+    );
   }
 
   if (profile?.status === "pending") {
-    return [
-      {
-        icon: "store",
-        actionId: "acc:vendor",
-        labelKey: "accApplicationStatus",
-        section: "selling",
-      },
-      {
-        icon: "receipt",
-        actionId: "tab:cart:orders",
-        labelKey: "accOrdersBuyer",
-        section: "shopping",
-      },
-      ...tail,
-    ];
+    return withPosSellingRow(
+      [
+        {
+          icon: "store",
+          actionId: "acc:vendor",
+          labelKey: "accApplicationStatus",
+          section: "selling",
+        },
+        {
+          icon: "receipt",
+          actionId: "tab:cart:orders",
+          labelKey: "accOrdersBuyer",
+          section: "shopping",
+        },
+        ...tail,
+      ],
+      signedIn,
+    );
   }
 
   if (profile?.status === "rejected") {
-    return [
-      {
-        icon: "store",
-        actionId: "acc:vendor",
-        labelKey: "accApplyAgain",
-        section: "selling",
-      },
-      {
-        icon: "receipt",
-        actionId: "tab:cart:orders",
-        labelKey: "accOrdersBuyer",
-        section: "shopping",
-      },
-      ...tail,
-    ];
+    return withPosSellingRow(
+      [
+        {
+          icon: "store",
+          actionId: "acc:vendor",
+          labelKey: "accApplyAgain",
+          section: "selling",
+        },
+        {
+          icon: "receipt",
+          actionId: "tab:cart:orders",
+          labelKey: "accOrdersBuyer",
+          section: "shopping",
+        },
+        ...tail,
+      ],
+      signedIn,
+    );
   }
 
   if (!profile && signedIn) {
-    return [
+    return withPosSellingRow(
+      [
+        {
+          icon: "store",
+          actionId: "acc:vendor",
+          labelKey: "accSell",
+          section: "selling",
+        },
+        {
+          icon: "receipt",
+          actionId: "tab:cart:orders",
+          labelKey: "accOrdersBuyer",
+          section: "shopping",
+        },
+        ...tail,
+      ],
+      signedIn,
+    );
+  }
+
+  return withPosSellingRow(
+    [
+      {
+        icon: "receipt",
+        actionId: "tab:cart:orders",
+        labelKey: "accMyOrders",
+        section: "shopping",
+      },
       {
         icon: "store",
         actionId: "acc:vendor",
         labelKey: "accSell",
         section: "selling",
       },
-      {
-        icon: "receipt",
-        actionId: "tab:cart:orders",
-        labelKey: "accOrdersBuyer",
-        section: "shopping",
-      },
       ...tail,
-    ];
-  }
-
-  return [
-    {
-      icon: "receipt",
-      actionId: "tab:cart:orders",
-      labelKey: "accMyOrders",
-      section: "shopping",
-    },
-    {
-      icon: "store",
-      actionId: "acc:vendor",
-      labelKey: "accSell",
-      section: "selling",
-    },
-    ...tail,
-  ];
+    ],
+    signedIn,
+  );
 }
 
 /** Legacy emoji rows for signed-out account list only. */

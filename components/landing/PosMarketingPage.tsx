@@ -38,8 +38,8 @@ export function PosMarketingPage() {
               </h1>
               <p className="lead">
                 <Bi
-                  en="Listings and WhatsApp today. The till is the same stock. Paying on the listing comes next."
-                  sw="Matangazo na WhatsApp leo. Kaunta ni stock ile ile. Kulipa kwenye tangazo inakuja."
+                  en="Listings and WhatsApp on Hub. NakuruHub POS is a separate till for the counter."
+                  sw="Matangazo na WhatsApp kwenye Hub. NakuruHub POS ni kaunta tofauti."
                 />
               </p>
               <div className="hero-cta">
@@ -65,12 +65,12 @@ export function PosMarketingPage() {
                   <Bi en="Now" sw="Sasa" />
                 </p>
                 <h2>
-                  <Bi en="Sell on Hub. Ring sales at the till." sw="Uza Hub. Rekodi mauzo kaunta." />
+                  <Bi en="Two products. One company." sw="Bidhaa mbili. Kampuni moja." />
                 </h2>
                 <p className="mut">
                   <Bi
-                    en="Post a listing, talk on WhatsApp, and take cash, M-Pesa, and customer credit on NakuruHub POS."
-                    sw="Weka tangazo, zungumza WhatsApp, na pokea pesa, M-Pesa, na deni kwenye NakuruHub POS."
+                    en="Post a listing and talk on WhatsApp here. Ring cash, M-Pesa, and credit on NakuruHub POS — a separate till."
+                    sw="Weka tangazo na zungumza WhatsApp hapa. Rekodi pesa, M-Pesa, na deni kwenye NakuruHub POS — kaunta tofauti."
                   />
                 </p>
               </article>

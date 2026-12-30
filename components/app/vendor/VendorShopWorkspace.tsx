@@ -18,6 +18,7 @@ import { VendorProductForm } from "@/components/app/vendor/VendorProductForm";
 import { VendorRecommendationsList } from "@/components/app/vendor/VendorRecommendationsList";
 import { ShopBannerUpload } from "@/components/app/vendor/ShopBannerUpload";
 import { VendorStockPanel } from "@/components/app/vendor/VendorStockPanel";
+import { VendorPosCard } from "@/components/app/vendor/VendorPosCard";
 import { apiFetch, ApiError } from "@/lib/nakuru/api";
 import {
   vendorStatusLabel,
@@ -259,6 +260,8 @@ export function VendorShopWorkspace({
           </div>
         </div>
       </section>
+
+      {approved ? <VendorPosCard /> : null}
 
       {approved ? <VendorRecommendationsList /> : null}
 

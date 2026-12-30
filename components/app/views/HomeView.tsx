@@ -23,6 +23,7 @@ import { TrustStrip } from "@/components/app/home/TrustStrip";
 import { CategoryTiles } from "@/components/app/home/CategoryTiles";
 import { ListingRail } from "@/components/app/home/ListingRail";
 import { SellPromoCard } from "@/components/app/home/SellPromoCard";
+import { PosPromoCard } from "@/components/app/home/PosPromoCard";
 import { AssistantPromptRow } from "@/components/app/home/AssistantPromptRow";
 import { MoreToExplore } from "@/components/app/home/MoreToExplore";
 import { ResultsGrid } from "@/components/app/home/ResultsGrid";
@@ -212,6 +213,7 @@ export function HomeView() {
         />
       </div>
       <SellPromoCard placement="feed" />
+      <PosPromoCard />
       <div className="home-block">
         <HomeSectionHeader
           titleKey="servicesNearYou"

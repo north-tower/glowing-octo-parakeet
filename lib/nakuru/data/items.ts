@@ -247,6 +247,20 @@ export const ITEMS: Listing[] = [
     v: 1,
   },
   {
+    id: 17,
+    c: "services",
+    e: "search",
+    t: "SEO for shops in Nakuru",
+    s: "Google & listings · from",
+    vn: "MHKI",
+    desc:
+      "From KES 15,000. Google Business, search, and listing copy for Nakuru shops. Quote on WhatsApp.",
+    img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85",
+    attrs: { location: "Nakuru CBD" },
+    p: 15000,
+    v: 1,
+  },
+  {
     id: 16,
     c: "shop",
     e: "shirt",

@@ -17,8 +17,8 @@ export function PosBandSection() {
         </h2>
         <p className="section-intro mut">
           <Bi
-            en="List on Hub. Ring sales at the till. One shop later — M-Pesa on the listing is not here yet."
-            sw="Tangaza Hub. Rekodi mauzo kaunta. Duka moja baadaye — M-Pesa kwenye tangazo bado."
+            en="List on Hub. For the counter, NakuruHub POS is a separate till — cash, M-Pesa, and credit."
+            sw="Tangaza Hub. Kwa kaunta, NakuruHub POS ni till tofauti — pesa, M-Pesa, na deni."
           />
         </p>
         <div className="cta-actions">

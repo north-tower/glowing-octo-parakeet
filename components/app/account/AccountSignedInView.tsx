@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import {
   ProfilePhotoUpload,
 } from "@/components/app/ProfilePhotoUpload";
@@ -57,6 +58,8 @@ function rowIcon(icon: AccountRowIcon | "globe" | "install", size = 22): ReactNo
       return <IconHeart size={size} />;
     case "map":
       return <IconMapPin size={size} />;
+    case "wallet":
+      return <IconWallet size={size} />;
     case "lifebuoy":
       return <IconLifeBuoy size={size} />;
     case "clipboard":
@@ -168,6 +171,7 @@ export function AccountSignedInView({
   onSignOut,
 }: Props) {
   const { openAssistant } = useAssistantUi();
+  const router = useRouter();
   const [langOpen, setLangOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
 
@@ -184,6 +188,10 @@ export function AccountSignedInView({
 
   const onRow = (row: AccountMenuRow) => {
     if (row.disabled) return;
+    if (row.actionId === "acc:pos") {
+      router.push("/pos");
+      return;
+    }
     if (row.actionId === "tab:cart:orders") {
       requestOpenCartSegment("orders");
       onDispatchRow("tab:cart");
