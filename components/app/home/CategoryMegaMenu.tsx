@@ -24,6 +24,7 @@ function MegaThumb({ slug }: { slug: string }) {
       width={32}
       height={32}
       className="cat-mega-thumb"
+      unoptimized
       draggable={false}
     />
   );

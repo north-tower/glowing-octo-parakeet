@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { JIJI_OFFICIAL_SLUGS } from "./jiji-category-sources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "public", "categories");
@@ -147,7 +148,13 @@ function svgFor(slug) {
 </svg>`;
 }
 
+const SKIP_SLUGS = new Set(JIJI_OFFICIAL_SLUGS);
+
 for (const slug of SLUGS) {
+  if (SKIP_SLUGS.has(slug)) {
+    console.log(`skip ${slug} (custom art)`);
+    continue;
+  }
   const svg = svgFor(slug);
   const raster = sharp(Buffer.from(svg)).resize(256, 256);
   const [png, webp] = await Promise.all([

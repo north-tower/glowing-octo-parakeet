@@ -1,7 +1,7 @@
 "use client";
 
 import { BrowseStyleTileButton } from "@/components/app/category/browse/BrowseStyleTile";
-import { popularLucideForTopcIndex } from "@/components/app/category/browse/popular-lucide";
+import { presentationForTopcIndex } from "@/lib/nakuru/category-topc-presentation";
 import { FEAT, TOPC } from "@/lib/nakuru/data/constants";
 import { homeCopy, homeTopCategoryLabel } from "@/lib/nakuru/home-i18n";
 import type { LandingLang } from "@/lib/nakuru/i18n";
@@ -23,18 +23,18 @@ export function HomeCategoryStrip({ lang, onCategory, onSeeAll }: Props) {
       >
         {FEAT.map((k) => {
           const t = TOPC[k]!;
-          const visual = popularLucideForTopcIndex(k);
+          const visual = presentationForTopcIndex(k);
           return (
             <div key={k} className="home-cat-strip-item" role="listitem">
               <BrowseStyleTileButton
                 tint={visual.tint}
+                image={visual.image}
                 label={
                   t[3] ? homeTopCategoryLabel(t[3], lang) : t[1]
                 }
+                variant="compact"
                 onActivate={() => onCategory(k)}
-              >
-                <visual.icon size={22} strokeWidth={1.75} />
-              </BrowseStyleTileButton>
+              />
             </div>
           );
         })}

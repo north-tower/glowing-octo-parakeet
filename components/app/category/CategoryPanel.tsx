@@ -11,10 +11,7 @@ import { SlideArtDelivery } from "@/components/app/HomeSlideArt";
 import { CAT_POPULAR, TOPC } from "@/lib/nakuru/data/constants";
 import { BrowseByTypeSection } from "@/components/app/category/browse/BrowseByTypeSection";
 import { BrowseStyleTileButton } from "@/components/app/category/browse/BrowseStyleTile";
-import {
-  popularLucideForCommunity,
-  popularLucideForTopcIndex,
-} from "@/components/app/category/browse/popular-lucide";
+import { presentationForTopcIndex } from "@/lib/nakuru/category-topc-presentation";
 import { iconForCategorySlug } from "@/lib/nakuru/category-root-visual";
 import type { DirectoryCategory } from "@/lib/nakuru/data/category-directory";
 import {
@@ -101,7 +98,6 @@ export function CategoryPanel({
   const { state, dispatch } = useNakuruApp();
   const router = useRouter();
   const { rows: categoryRows } = useCategories();
-  const communityFeatured = categoryRows.filter((r) => r.kind === "community");
   const s = state.side;
   const roots = useMemo(
   () => categoryRows.filter((r) => r.depth === 0),
@@ -133,7 +129,7 @@ export function CategoryPanel({
           <div className="cat-popular-track" role="list">
             {CAT_POPULAR.map((k) => {
               const t = TOPC[k]!;
-              const visual = popularLucideForTopcIndex(k);
+              const visual = presentationForTopcIndex(k);
               const label = t[3]
                 ? homeTopCategoryLabel(t[3], lang)
                 : t[1];
@@ -141,37 +137,17 @@ export function CategoryPanel({
                 <div key={k} className="cat-popular-item" role="listitem">
                   <BrowseStyleTileButton
                     tint={visual.tint}
+                    image={visual.image}
                     label={label}
+                    variant="compact"
                     onActivate={() =>
                       dispatch({ type: "SELECT_TOPC", index: k })
                     }
-                  >
-                    <visual.icon size={22} strokeWidth={1.75} />
-                  </BrowseStyleTileButton>
+                  />
                 </div>
               );
             })}
           </div>
-          {communityFeatured.length ? (
-            <div className="cat-popular-track" style={{ marginTop: 8 }}>
-              {communityFeatured.map((row) => {
-                const visual = popularLucideForCommunity();
-                return (
-                  <div key={row.slug} className="cat-popular-item">
-                    <BrowseStyleTileButton
-                      tint={visual.tint}
-                      label={row.label}
-                      onActivate={() =>
-                        dispatch({ type: "SET_CAT", cat: row.slug })
-                      }
-                    >
-                      <visual.icon size={22} strokeWidth={1.75} />
-                    </BrowseStyleTileButton>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
           <BrowseByTypeSection lang={lang} />
         </>
       ) : isBrowseGroup ? (
@@ -231,20 +207,22 @@ export function CategoryPanel({
             <div className={gridClass}>
               {ks.map((k) => {
                 const t = TOPC[k]!;
-                return (
-                  <CategoryTile
-                    key={k}
-                    icon={t[0]}
-                    tint={t[4]}
-                    label={
-                      t[3]
-                        ? homeTopCategoryLabel(t[3], lang)
-                        : t[1]
-                    }
-                    onActivate={() =>
-                      dispatch({ type: "SELECT_TOPC", index: k })
-                    }
-                  />
+                const visual = presentationForTopcIndex(k);
+                const label = t[3]
+                  ? homeTopCategoryLabel(t[3], lang)
+                  : t[1];
+                const onActivate = () =>
+                  dispatch({ type: "SELECT_TOPC", index: k });
+                const shared = {
+                  icon: t[0],
+                  tint: t[4],
+                  label,
+                  onActivate,
+                };
+                return visual.image ? (
+                  <CategoryTile key={k} {...shared} imageSrc={visual.image} />
+                ) : (
+                  <CategoryTile key={k} {...shared} />
                 );
               })}
               {sparse ? (

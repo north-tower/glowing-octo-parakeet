@@ -424,3 +424,23 @@ body.landing .browse-cats .browse-group:first-child{margin-top:0}
 @media(min-width:900px){
   body.landing .hero--classified .hero-grid{grid-template-columns:1.05fr .95fr;align-items:center;gap:3rem}
 }
+
+body.landing .split--two{gap:1.25rem}
+@media(min-width:768px){body.landing .split--two{grid-template-columns:1fr 1fr;align-items:stretch}}
+body.landing .pos-now-next .stepper-card{padding-top:1.15rem}
+body.landing .pos-now-next h2{margin:0 0 .5rem;font-size:clamp(1.25rem,1.1rem + .6vw,1.6rem)}
+body.landing .pos-close{padding:0 0 3rem}
+body.landing .ghost-till{width:100%;max-width:22rem;margin-inline:auto;background:var(--card);border:var(--border-hairline);border-radius:var(--radius-lg);padding:1rem 1rem 1.1rem;box-shadow:0 18px 40px rgba(22,56,43,.1)}
+body.landing .ghost-till-kicker{margin:0 0 .75rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--mut)}
+body.landing .ghost-till-trades{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 .5rem}
+body.landing .ghost-till-trades .chip{flex:none;font-size:.75rem;font-weight:520;padding:6px 10px;border-radius:var(--radius-lg);background:var(--bg);border:var(--border-hairline);color:var(--mut);cursor:pointer;font:inherit}
+body.landing .ghost-till-trades .chip.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+body.landing .ghost-till-out{margin:0 0 .85rem;font-size:.8125rem}
+body.landing .ghost-till-out a{color:var(--pri);font-weight:600}
+body.landing .ghost-till-skus{list-style:none;margin:0 0 .75rem;padding:0;display:grid;gap:.4rem}
+body.landing .ghost-till-sku{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;width:100%;min-height:44px;padding:.55rem .7rem;border-radius:var(--radius-sm);border:var(--border-hairline);background:var(--bg);text-align:left;font:inherit;cursor:pointer}
+body.landing .ghost-till-sku.is-on{border-color:var(--pri);background:rgba(13,111,105,.08)}
+body.landing .ghost-till-pay{margin:0 0 .65rem}
+body.landing .ghost-till-ring{width:100%;margin:0 0 .75rem}
+body.landing .ghost-till-day{margin:0 0 .4rem}
+body.landing .ghost-till-last{margin:0;font-size:.8125rem;line-height:1.4}

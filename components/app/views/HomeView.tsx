@@ -193,6 +193,7 @@ export function HomeView() {
           });
         }}
         onSeeAll={goCat}
+        onPostAd={goSell}
       />
       <div className="home-block">
         <HomeSectionHeader

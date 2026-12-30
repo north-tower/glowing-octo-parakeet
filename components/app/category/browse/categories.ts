@@ -1,5 +1,3 @@
-import type { LucideIcon } from "lucide-react";
-
 export type CategoryTint =
   | "amber"
   | "teal"
@@ -17,7 +15,6 @@ export type CategoryTint =
 export type BrowseCategoryItem = {
   slug: string;
   label: string;
-  icon: LucideIcon;
   tint: CategoryTint;
   image?: string | null;
   count?: string;

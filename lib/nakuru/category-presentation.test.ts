@@ -21,9 +21,11 @@ describe("category presentation", () => {
   });
 
   it("exposes root art for official category tiles", () => {
-    expect(presentationForSlug("vehicles").image).toBe("/categories/vehicles.png");
+    expect(presentationForSlug("vehicles").image).toBe(
+      "/categories/vehicles.webp",
+    );
     expect(presentationForSlug("electronics").image).toBe(
-      "/categories/electronics.png",
+      "/categories/electronics.webp",
     );
   });
 });

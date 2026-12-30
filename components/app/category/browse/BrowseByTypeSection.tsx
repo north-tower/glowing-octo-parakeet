@@ -32,7 +32,6 @@ export function BrowseByTypeSection({ lang }: Props) {
           return {
             slug: row.slug,
             label: row.label,
-            icon: p.icon,
             tint: p.tint,
             image: p.image,
           };

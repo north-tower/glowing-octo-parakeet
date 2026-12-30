@@ -1,2 +1,4 @@
-Category tile images include CC0 1.0 icons from Grab3D E-Commerce pack.
-Source: https://grab3d.com/3d-icons/e-commerce/
+Grab3D (unused where Jiji art is listed): CC0 1.0 — https://grab3d.com/3d-icons/e-commerce/
+
+Jiji marketplace art — re-import: npm run categories:import-jiji
+Source map: scripts/jiji-category-sources.mjs

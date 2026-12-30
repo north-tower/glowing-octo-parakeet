@@ -37,7 +37,7 @@ Legacy paths redirect via `next.config.ts`: `/landing.html` → `/`, `/index.htm
 
 For production canonical URLs, set `NEXT_PUBLIC_SITE_URL` (e.g. `https://nakuruhub.co.ke`) so Open Graph and sitemap metadata resolve correctly. It defaults to `https://nakuruhub.co.ke`. Set `GOOGLE_SITE_VERIFICATION` to the Search Console HTML-tag token to emit the verification meta tag.
 
-NakuruHub POS showcase (`/pos` and the landing band): set `NEXT_PUBLIC_POS_URL` to the POS origin with no trailing slash (e.g. `https://pos.nakuruhub.co.ke`). If unset, “Try the till” is hidden.
+NakuruHub POS showcase (`/pos` and the landing band): set `NEXT_PUBLIC_POS_URL` to the POS origin with no trailing slash (e.g. `https://pos.nakuruhub.co.ke`). If unset, “Try the till” is hidden. Set `NEXT_PUBLIC_POS_WHATSAPP` to a Kenyan mobile for the WhatsApp demo button.
 
 ## Demo catalog (screenshots)
 

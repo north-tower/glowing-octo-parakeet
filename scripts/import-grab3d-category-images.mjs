@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { JIJI_OFFICIAL_SLUGS } from "./jiji-category-sources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const packRoot = join(root, ".cache", "grab3d", "3d-icons-e-commerce-lite");
@@ -65,12 +66,18 @@ const pad = 28;
 function tileBackground() {
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
-      <rect width="${size}" height="${size}" rx="${corner}" fill="#ffffff"/>
+      <rect width="${size}" height="${size}" rx="${corner}" fill="#eef3f8"/>
     </svg>`,
   );
 }
 
+const SKIP_SLUGS = new Set(JIJI_OFFICIAL_SLUGS);
+
 for (const slug of Object.keys(SLUG_TO_ICON)) {
+  if (SKIP_SLUGS.has(slug)) {
+    console.log(`skip ${slug} (custom art)`);
+    continue;
+  }
   const iconFile = SLUG_TO_ICON[slug];
   if (!iconFile) {
     console.warn(`No icon mapping for ${slug}`);
