@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return [];
+  return [{ id: "_" }];
 }
 
 async function RuntimeMarker() {
