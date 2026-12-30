@@ -119,7 +119,7 @@ export function HubExplore({ listings }: Props) {
           ))}
         </div>
         {visible.length ? (
-          <ListingGrid as="ul">
+          <ListingGrid as="ul" className="hh-explore-grid">
             {visible.map((listing, index) => (
               <li key={listing.id}>
                 <HubScrollReveal>
