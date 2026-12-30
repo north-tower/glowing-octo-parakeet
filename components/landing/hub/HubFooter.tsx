@@ -8,7 +8,7 @@ import { BRAND_LOGO_MARK, BRAND_NAME, BRAND_TAGLINE } from "@/lib/nakuru/brand";
 
 export function HubFooter() {
   return (
-    <footer className="hh-footer">
+    <footer className="hh-footer" id="site-footer">
       <div className="hh-wrap hh-footer-inner">
         <div className="hh-footer-brand">
           <Link className="hh-brand" href="/" aria-label={BRAND_NAME}>
@@ -38,6 +38,9 @@ export function HubFooter() {
           </Link>
           <Link href="/app?start=vendor">
             <Bi en="Sell with us" sw="Uza nasi" />
+          </Link>
+          <Link href="/pos">
+            <Bi en="POS" sw="POS" />
           </Link>
           <Link href="/nakuru">
             <Bi en="Contact" sw="Wasiliana" />

@@ -3,6 +3,7 @@
 import { Heart, Menu, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Bi } from "@/components/landing/Bi";
 import { BRAND_LOGO_MARK, BRAND_NAME, BRAND_TAGLINE } from "@/lib/nakuru/brand";
@@ -12,6 +13,7 @@ const NAV = [
   { href: "/category/real-estate", en: "Property", sw: "Mali" },
   { href: "/category/vehicles", en: "Motors", sw: "Magari" },
   { href: "/category/services", en: "Services", sw: "Huduma" },
+  { href: "/pos", en: "POS", sw: "POS" },
   { href: "/#explore", en: "What's on", sw: "Kilichopo" },
 ] as const;
 
@@ -44,6 +46,7 @@ export function HubHeader({
   searchHref?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <>
@@ -87,6 +90,7 @@ export function HubHeader({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <Bi en={item.en} sw={item.sw} />
@@ -129,6 +133,7 @@ export function HubHeader({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <Bi en={item.en} sw={item.sw} />

@@ -172,14 +172,14 @@
 }
 
 :is(body.landing, body.app) .hub-home .hh-header .hh-brand-tagline {
-  display: none;
+  display: none !important;
 }
 
 :is(body.landing, body.app) .hub-home .hh-nav {
   display: none;
   align-items: center;
   justify-content: center;
-  gap: 1.35rem;
+  gap: 1.1rem;
   flex: 1;
 }
 
@@ -1018,7 +1018,7 @@
 
 @media (min-width: 480px) {
   :is(body.landing, body.app) .hub-home .hh-header .hh-brand-tagline {
-    display: block;
+    display: block !important;
   }
 }
 
@@ -1074,6 +1074,191 @@
 
   :is(body.landing, body.app) .hub-home .hh-cta {
     padding-bottom: 5rem;
+  }
+}
+
+:is(body.landing, body.app) .hub-home .hh-nav a[aria-current="page"] {
+  color: var(--hh-green);
+  font-weight: 700;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #10261f;
+  color: #fff;
+  padding: 1.5rem 0 2.25rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-spotlight {
+  z-index: 0;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-beams {
+  opacity: 0.55;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.5rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-copy h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.2rem + 2.4vw, 3rem);
+  line-height: 1.12;
+  color: #fff;
+  max-width: 18ch;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-lead {
+  margin: 0.85rem 0 0;
+  max-width: 38ch;
+  color: #e7f0ea;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-cta-primary,
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-cta-secondary {
+  width: 100%;
+  min-height: 48px;
+  font-size: 0.95rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-ask-moving {
+  width: 100%;
+  height: auto;
+  min-height: 52px;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-ask-moving .hh-pos-cta-primary {
+  background: var(--hh-green);
+  color: #fff;
+  border: 0;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-btn-dark:disabled {
+  opacity: 1;
+  background: var(--hh-green);
+  color: #fff;
+  cursor: not-allowed;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-btn-ghost {
+  background: rgba(255, 255, 255, 0.96);
+  color: #10261f;
+  border: 2px solid #f0c75a;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .ghost-till {
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+  background: #fff;
+  color: var(--hh-ink);
+  border: 1px solid var(--hh-line);
+  border-radius: 18px;
+  padding: 1rem 1rem 1.1rem;
+  box-shadow: 0 18px 40px rgba(8, 24, 18, 0.28);
+  scroll-margin-top: 5.5rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-scope {
+  padding: 2rem 0 3.5rem;
+  background: var(--hh-bg);
+  color: var(--hh-ink);
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-scope-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-card {
+  border-radius: 18px;
+  padding: 1.2rem 1.15rem 1.3rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-card h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--hh-mut);
+  line-height: 1.5;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-card li + li {
+  margin-top: 0.4rem;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-card-now {
+  background: #fff;
+  border: 1px solid var(--hh-line);
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-card-later {
+  background: #f4f1ea;
+  border: 1px dashed #c9bfae;
+}
+
+:is(body.landing, body.app) .hub-home.hh-pos .hh-pos-card-later p {
+  margin: 0 0 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: #6a5e48;
+}
+
+@media (min-width: 768px) {
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-hero {
+    padding: 2.25rem 0 3rem;
+  }
+
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-hero-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-ctas {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-cta-primary,
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-cta-secondary,
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-ask-moving {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-scope-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-beams,
+  :is(body.landing, body.app) .hub-home.hh-pos .hh-pos-spotlight {
+    display: none;
   }
 }
 
