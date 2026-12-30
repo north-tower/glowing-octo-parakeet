@@ -20,7 +20,6 @@ type Props = {
   lang: LandingLang;
   items: Listing[];
   priorRailItems?: Listing[][];
-  zoneLabel: string;
   loading?: boolean;
 };
 
@@ -28,7 +27,6 @@ export function HomePickedForYou({
   lang,
   items,
   priorRailItems = [],
-  zoneLabel,
   loading,
 }: Props) {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -145,7 +143,7 @@ export function HomePickedForYou({
           {slice.map((item, i) => (
             <ListingCard
               key={String(item.id)}
-              {...listingToCardProps(item, lang, zoneLabel)}
+              {...listingToCardProps(item, lang)}
               lang={lang}
               variant="grid"
               priorityImage={i < 2}

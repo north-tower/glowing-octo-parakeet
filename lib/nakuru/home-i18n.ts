@@ -389,6 +389,8 @@ export type HomeCopyKey =
   | "featuredFirst"
   | "viewDetails"
   | "saveListingAria"
+  | "cardSaveAria"
+  | "cardUnsaveAria"
   | "waSeller"
   | "waSellerMissing"
   | "commentsTitle"
@@ -1236,6 +1238,11 @@ const COPY: Record<HomeCopyKey, Record<LandingLang, string>> = {
   featuredFirst: { en: "Featured first", sw: "Maarufu kwanza" },
   viewDetails: { en: "View details", sw: "Tazama maelezo" },
   saveListingAria: { en: "Save listing", sw: "Hifadhi tangazo" },
+  cardSaveAria: { en: "Save {name}", sw: "Hifadhi {name}" },
+  cardUnsaveAria: {
+    en: "Remove {name} from saved",
+    sw: "Ondoa {name} kwenye vilivyohifadhiwa",
+  },
   waSeller: { en: "WhatsApp seller", sw: "WhatsApp muuzaji" },
   waSellerMissing: {
     en: "Seller has not added WhatsApp yet.",

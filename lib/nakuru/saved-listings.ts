@@ -1,5 +1,8 @@
 const KEY = "nh:savedListings";
 
+/** Fired on `window` after saved listings change in this tab. */
+export const SAVED_LISTINGS_EVENT = "nh:saved-listings";
+
 function parse(raw: string | null): string[] {
   if (!raw) return [];
   try {
@@ -25,6 +28,9 @@ export function writeSavedListingIds(ids: string[]): void {
     localStorage.setItem(KEY, JSON.stringify(ids));
   } catch {
     /* quota / private mode */
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SAVED_LISTINGS_EVENT));
   }
 }
 

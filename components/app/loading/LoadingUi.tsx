@@ -4,6 +4,8 @@ import {
   CategoryTilesSkeleton,
   ListingsSkeleton,
 } from "@/components/app/catalog/ListingsStates";
+import { ListingGrid } from "@/components/app/listing/ListingGrid";
+import { ListingCardSkeleton } from "@/components/app/listing/ListingCardSkeleton";
 
 type SpinnerSize = "sm" | "md" | "lg";
 
@@ -155,7 +157,11 @@ export function AppShellLoading() {
       </div>
       <main id="v" className="load-app-main">
         <CategoryTilesSkeleton count={6} />
-        <ListingsSkeleton count={4} className="g2" />
+        <ListingGrid loading>
+          {Array.from({ length: 4 }, (_, i) => (
+            <ListingCardSkeleton key={i} />
+          ))}
+        </ListingGrid>
       </main>
     </div>
   );

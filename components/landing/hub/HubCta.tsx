@@ -2,13 +2,59 @@
 
 import { ArrowRight, Check, Store } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Bi } from "@/components/landing/Bi";
+import { Button as MovingBorderButton } from "@/components/ui/moving-border";
+import { Spotlight } from "@/components/ui/spotlight";
+import { usePrefersReducedMotion } from "@/lib/landing/prefers-reduced-motion";
+
+function SellerCtaButton() {
+  const reduce = usePrefersReducedMotion();
+  const [motionOn, setMotionOn] = useState(false);
+
+  useEffect(() => {
+    setMotionOn(!reduce);
+  }, [reduce]);
+
+  const label = (
+    <>
+      <Bi en="List something today" sw="Weka kitu leo" />
+      <ArrowRight size={16} strokeWidth={2} aria-hidden />
+    </>
+  );
+
+  if (!motionOn) {
+    return (
+      <Link className="hh-btn hh-btn-gold" href="/app?start=vendor">
+        {label}
+      </Link>
+    );
+  }
+
+  return (
+    <MovingBorderButton
+      as={Link}
+      href="/app?start=vendor"
+      borderRadius="12px"
+      duration={3500}
+      containerClassName="hh-cta-moving"
+      className="hh-btn hh-btn-gold hh-cta-moving-inner"
+      borderClassName="hh-cta-moving-glow"
+    >
+      {label}
+    </MovingBorderButton>
+  );
+}
 
 export function HubCta() {
   return (
     <section className="hh-cta" aria-labelledby="hh-cta-title">
       <div className="hh-wrap">
         <div className="hh-cta-panel">
+          <Spotlight
+            className="hh-cta-spotlight -top-40 left-0 md:-top-20 md:left-60"
+            fill="#f0c75a"
+          />
           <div className="hh-cta-copy">
             <p className="hh-kicker hh-kicker-on-dark">
               <Bi en="Grow with NakuruHub" sw="Kua na NakuruHub" />
@@ -25,10 +71,7 @@ export function HubCta() {
                 sw="Weka bidhaa, mali au huduma mbele ya watu wanaotafuta. Tengeneza tangazo na uanze kuungana."
               />
             </p>
-            <Link className="hh-btn hh-btn-gold" href="/app?start=vendor">
-              <Bi en="List something today" sw="Weka kitu leo" />
-              <ArrowRight size={16} strokeWidth={2} aria-hidden />
-            </Link>
+            <SellerCtaButton />
             <ul className="hh-cta-points">
               <li>
                 <Check size={14} strokeWidth={2} aria-hidden />

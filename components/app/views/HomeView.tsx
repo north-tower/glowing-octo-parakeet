@@ -207,7 +207,6 @@ export function HomeView() {
         <ListingRail
           items={freshRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={freshTitle}
         />
@@ -229,7 +228,6 @@ export function HomeView() {
         <ListingRail
           items={servicesRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={homeCopy("servicesNearYou", lang)}
         />
@@ -247,7 +245,6 @@ export function HomeView() {
         <ListingRail
           items={verifiedRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={homeCopy("verifiedSellers", lang)}
         />
@@ -268,7 +265,6 @@ export function HomeView() {
         <ListingRail
           items={propertyCarsRail}
           lang={lang}
-          zoneLabel={state.area}
           loading={loading && liveCatalog}
           ariaLabel={homeCopy("propertyAndCars", lang)}
         />

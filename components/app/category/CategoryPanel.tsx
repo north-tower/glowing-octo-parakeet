@@ -2,6 +2,7 @@
 
 import { ListingCard } from "@/components/app/listing/ListingCard";
 import { ListingGrid } from "@/components/app/listing/ListingGrid";
+import { ListingCardSkeleton } from "@/components/app/listing/ListingCardSkeleton";
 import { listingToCardProps } from "@/lib/nakuru/listing-card-props";
 import { useNakuruApp } from "@/components/app/AppProvider";
 import { CategoryRow } from "@/components/app/category/CategoryRow";
@@ -23,7 +24,6 @@ import {
 } from "@/lib/nakuru/home-i18n";
 import {
   ListingsEmpty,
-  ListingsSkeleton,
 } from "@/components/app/catalog/ListingsStates";
 import type { CategoryId, Listing } from "@/lib/nakuru/types";
 import type { LandingLang } from "@/lib/nakuru/i18n";
@@ -262,13 +262,17 @@ export function CategoryPanel({
             </div>
           ) : null}
           {listings.loading ? (
-            <ListingsSkeleton count={4} />
+            <ListingGrid className="mt-2" loading>
+              {Array.from({ length: 4 }, (_, i) => (
+                <ListingCardSkeleton key={i} />
+              ))}
+            </ListingGrid>
           ) : listings.items.length ? (
             <ListingGrid className="mt-2">
               {listings.items.map((i, idx) => (
                 <ListingCard
                   key={String(i.id)}
-                  {...listingToCardProps(i, lang, state.area)}
+                  {...listingToCardProps(i, lang)}
                   lang={lang}
                   variant="grid"
                   priorityImage={idx < 2}

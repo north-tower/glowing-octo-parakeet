@@ -9,14 +9,12 @@ import type { Listing } from "@/lib/nakuru/types";
 type Props = {
   items: Listing[];
   lang: LandingLang;
-  zoneLabel?: string;
   loading?: boolean;
 };
 
 export function ProductSnapRail({
   items,
   lang,
-  zoneLabel,
   loading,
 }: Props) {
   if (!items.length && !loading) return null;
@@ -26,7 +24,7 @@ export function ProductSnapRail({
       {items.map((item, i) => (
         <ListingRowItem key={String(item.id)}>
           <ListingCard
-            {...listingToCardProps(item, lang, zoneLabel)}
+            {...listingToCardProps(item, lang)}
             lang={lang}
             variant="rail"
             priorityImage={i < 2}

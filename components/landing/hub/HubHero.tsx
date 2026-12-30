@@ -8,6 +8,7 @@ import { Bi } from "@/components/landing/Bi";
 import { useLandingLang } from "@/components/landing/LandingLangContext";
 import type { HubLandingListing } from "@/lib/landing/hub-landing";
 import { isOptimizablePhotoUrl } from "@/lib/nakuru/listing-image";
+import { HubFlipHeadline } from "@/components/landing/hub/HubFlipHeadline";
 import { NAKURU_ESTATES } from "@/lib/nakuru/data/locations";
 
 type Props = {
@@ -19,11 +20,10 @@ export function HubHero({ featured }: Props) {
   const { t } = useLandingLang();
   const [q, setQ] = useState("");
   const [location, setLocation] = useState("all");
-  const photos = featured
-    .filter((row): row is HubLandingListing & { imageUrl: string } =>
+  const heroPhoto = featured.find(
+    (row): row is HubLandingListing & { imageUrl: string } =>
       Boolean(row.imageUrl),
-    )
-    .slice(0, 3);
+  );
 
   const onSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -38,35 +38,16 @@ export function HubHero({ featured }: Props) {
 
   return (
     <section className="hh-hero" aria-labelledby="hh-hero-title">
-      {photos.length ? (
-        <div
-          className="hh-hero-mosaic"
-          data-count={photos.length}
-          aria-hidden={photos.length > 1}
-        >
-          {photos.map((listing, index) => (
-            <div
-              key={listing.id}
-              className={
-                index === 0 ? "hh-hero-mosaic-main" : "hh-hero-mosaic-side"
-              }
-            >
-              <Image
-                className="hh-hero-photo"
-                src={listing.imageUrl}
-                alt={index === 0 ? listing.title : ""}
-                fill
-                preload={index === 0}
-                sizes={
-                  index === 0
-                    ? "(max-width: 720px) 100vw, 60vw"
-                    : "(max-width: 720px) 1vw, 40vw"
-                }
-                unoptimized={!isOptimizablePhotoUrl(listing.imageUrl)}
-              />
-            </div>
-          ))}
-        </div>
+      {heroPhoto ? (
+        <Image
+          className="hh-hero-photo"
+          src={heroPhoto.imageUrl}
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          unoptimized={!isOptimizablePhotoUrl(heroPhoto.imageUrl)}
+        />
       ) : (
         <Image
           className="hh-hero-photo"
@@ -80,7 +61,8 @@ export function HubHero({ featured }: Props) {
       <div className="hh-hero-scrim" />
       <div className="hh-wrap hh-hero-inner">
         <h1 id="hh-hero-title">
-          <Bi en="Find what you need" sw="Pata unachohitaji" />{" "}
+          <Bi en="Find" sw="Pata" />
+          <HubFlipHeadline />
           <span className="hh-hero-accent">
             <Bi en="in Nakuru." sw="Nakuru." />
           </span>

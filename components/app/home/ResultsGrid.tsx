@@ -74,7 +74,7 @@ export function ResultsGrid({
           {filtered.map((item, idx) => (
             <ListingCard
               key={String(item.id)}
-              {...listingToCardProps(item, lang, zoneLabel)}
+              {...listingToCardProps(item, lang)}
               lang={lang}
               variant="grid"
               priorityImage={idx < 2}

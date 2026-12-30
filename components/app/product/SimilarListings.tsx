@@ -10,10 +10,9 @@ type Props = {
   lang: LandingLang;
   title: string;
   items: Listing[];
-  zoneLabel?: string;
 };
 
-export function SimilarListings({ lang, title, items, zoneLabel }: Props) {
+export function SimilarListings({ lang, title, items }: Props) {
   if (!items.length) return null;
   return (
     <section className="pd-related" aria-label={title}>
@@ -24,7 +23,7 @@ export function SimilarListings({ lang, title, items, zoneLabel }: Props) {
         {items.map((item) => (
           <ListingRowItem key={String(item.id)}>
             <ListingCard
-              {...listingToCardProps(item, lang, zoneLabel)}
+              {...listingToCardProps(item, lang)}
               lang={lang}
               variant="rail"
             />

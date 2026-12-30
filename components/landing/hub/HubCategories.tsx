@@ -68,8 +68,8 @@ const CARDS = [
     icon: BedDouble,
     en: "Stays",
     sw: "Malazi",
-    hintEn: "Hotels, BnBs and short stays",
-    hintSw: "Hoteli, BnB na malazi mafupi",
+    hintEn: "Hotels and BnBs",
+    hintSw: "Hoteli na BnB",
   },
   {
     href: "/category/agriculture-and-foodstuff",

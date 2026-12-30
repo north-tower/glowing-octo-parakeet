@@ -82,16 +82,14 @@ export function isExtremePhotoAspect(
 export function productImageSizes(
   variant: "rail" | "grid" | "classified" | "hero" = "grid",
 ): string {
-  if (variant === "rail") {
-    return "(max-width: 767px) 46vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, (max-width: 1535px) 20vw, 16vw";
-  }
   if (variant === "classified") {
     return "(min-width: 1440px) 270px, (min-width: 1024px) 360px, 90vw";
   }
   if (variant === "hero") {
     return "(max-width: 767px) 100vw, (max-width: 1023px) 100vw, (min-width: 1536px) 960px, 70vw";
   }
-  return "(max-width: 767px) 48vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, (max-width: 1535px) 20vw, 16vw";
+  // Grid and rail share one column scale: 1, 2 from 340px, 3 from 768px, 4 from 1024px.
+  return "(min-width: 1536px) 330px, (min-width: 1280px) 290px, (min-width: 1024px) calc(25vw - 30px), (min-width: 768px) calc(33.33vw - 26px), (min-width: 340px) calc(50vw - 22px), calc(100vw - 32px)";
 }
 
 export function isOptimizablePhotoUrl(src: string): boolean {

@@ -4,13 +4,20 @@ import { ArrowRight, Heart } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Bi } from "@/components/landing/Bi";
-import { HubListingCard } from "@/components/landing/hub/HubListingCard";
+import { useLandingLang } from "@/components/landing/LandingLangContext";
+import { ListingCard } from "@/components/app/listing/ListingCard";
+import { ListingGrid } from "@/components/app/listing/ListingGrid";
+import { HubScrollReveal } from "@/components/landing/hub/HubScrollReveal";
 import {
   HUB_FILTERS,
+  hubListingCardProps,
   type HubBucket,
   type HubLandingListing,
 } from "@/lib/landing/hub-landing";
-import { readSavedListingIds } from "@/lib/nakuru/saved-listings";
+import {
+  readSavedListingIds,
+  SAVED_LISTINGS_EVENT,
+} from "@/lib/nakuru/saved-listings";
 
 type Props = {
   listings: HubLandingListing[];
@@ -19,16 +26,17 @@ type Props = {
 type SortKey = "recommended" | "newest";
 
 export function HubExplore({ listings }: Props) {
+  const { lang } = useLandingLang();
   const [filter, setFilter] = useState<"all" | HubBucket>("all");
   const [savedOnly, setSavedOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>("recommended");
   const savedKey = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener("storage", onStoreChange);
-      window.addEventListener("nh:saved-listings", onStoreChange);
+      window.addEventListener(SAVED_LISTINGS_EVENT, onStoreChange);
       return () => {
         window.removeEventListener("storage", onStoreChange);
-        window.removeEventListener("nh:saved-listings", onStoreChange);
+        window.removeEventListener(SAVED_LISTINGS_EVENT, onStoreChange);
       };
     },
     () => readSavedListingIds().join(","),
@@ -111,13 +119,19 @@ export function HubExplore({ listings }: Props) {
           ))}
         </div>
         {visible.length ? (
-          <ul className="hh-card-grid">
+          <ListingGrid as="ul">
             {visible.map((listing, index) => (
               <li key={listing.id}>
-                <HubListingCard listing={listing} priority={index < 4} />
+                <HubScrollReveal>
+                  <ListingCard
+                    {...hubListingCardProps(listing, lang)}
+                    lang={lang}
+                    priorityImage={index < 4}
+                  />
+                </HubScrollReveal>
               </li>
             ))}
-          </ul>
+          </ListingGrid>
         ) : (
           <div className="hh-empty">
             <p>
